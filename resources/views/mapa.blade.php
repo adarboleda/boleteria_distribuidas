@@ -20,7 +20,6 @@
 <body>
     <h1>{{ $evento->nombre }}</h1>
     <p>{{ $evento->lugar }} · {{ $evento->fecha->format('d/m/Y H:i') }}</p>
-    <p>{{ $evento->descripcion }}</p>
 
     <p>
         <input id="nombre" placeholder="Tu nombre" autocomplete="off">

@@ -19,6 +19,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['evento_id', 'fila', 'numero']);
+            //$table->string('variable')->nullable();
+            //$table->dropColumn('variable');
         });
     }
 

@@ -10,8 +10,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
 {
     $eventos = [
-        ['Concierto de Rock',  'Teatro Nacional', 30,             5,     8],
-        ['Obra de Teatro',     'Teatro Sucre',    45,             4,     10],
+        ['Concierto de Rock', 'Teatro Nacional', 30, 5, 8],
+        ['Obra de Teatro',    'Teatro Sucre',    45, 4, 10],
     ];
 
     foreach ($eventos as [$nombre, $lugar, $dias, $filas, $porFila]) {

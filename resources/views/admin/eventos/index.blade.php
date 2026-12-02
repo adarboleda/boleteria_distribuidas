@@ -1,0 +1,37 @@
+@extends('layouts.app')
+
+@section('titulo', 'Administrar eventos')
+
+@section('contenido')
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+        <h1 style="font-size:36px; margin:0;">Eventos</h1>
+        <a class="boton" href="/admin/eventos/crear">Crear evento</a>
+    </div>
+
+    <div style="background:#fff; border-radius:8px; overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="text-align:left; border-bottom:2px solid var(--gris);">
+                    <th style="padding:12px;">Evento</th>
+                    <th style="padding:12px;">Escenario</th>
+                    <th style="padding:12px;">Inicio</th>
+                    <th style="padding:12px;">Fin</th>
+                    <th style="padding:12px;">Publicado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($eventos as $evento)
+                    <tr style="border-bottom:1px solid var(--gris);">
+                        <td style="padding:12px;"><a href="/eventos/{{ $evento->id }}">{{ $evento->nombre }}</a></td>
+                        <td style="padding:12px;">{{ $recintos[$evento->recinto]['nombre'] }}</td>
+                        <td style="padding:12px;">{{ $evento->inicia_en->format('d/m/Y H:i') }}</td>
+                        <td style="padding:12px;">{{ $evento->termina_en->format('d/m/Y H:i') }}</td>
+                        <td style="padding:12px;">{{ $evento->publicado ? 'Sí' : 'No' }}</td>
+                    </tr>
+                @empty
+                    <tr><td style="padding:12px;" colspan="5">Todavía no hay eventos.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+@endsection

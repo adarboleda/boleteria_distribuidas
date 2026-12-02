@@ -11,8 +11,11 @@ return new class extends Migration
         Schema::create('eventos', function (Blueprint $table) {
             $table->id();
             $table->string('nombre');
-            $table->string('lugar');
-            $table->timestamp('fecha');
+            $table->string('recinto');                 // clave de config/recintos.php
+            $table->string('imagen_url')->nullable();  // imagen del evento, cargada por URL
+            $table->timestamp('inicia_en');
+            $table->timestamp('termina_en');
+            $table->boolean('publicado')->default(false);
             $table->timestamps();
         });
     }

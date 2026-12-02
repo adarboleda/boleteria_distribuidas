@@ -10,17 +10,16 @@ class Asiento extends Model
     protected $table = 'asientos';
 
     protected $fillable = [
-        'evento_id',
-        'fila',
-        'numero',
-        'estado',
-        'reservado_por',
-        'hold_hasta',
+        'evento_id', 'localidad', 'bloque', 'fila', 'numero', 'precio',
+        'estado', 'user_id', 'hold_hasta', 'compra_id', 'codigo_boleto',
     ];
 
     protected function casts(): array
     {
-        return ['hold_hasta' => 'datetime'];
+        return [
+            'precio' => 'decimal:2',
+            'hold_hasta' => 'datetime',
+        ];
     }
 
     public function evento(): BelongsTo
@@ -28,8 +27,19 @@ class Asiento extends Model
         return $this->belongsTo(Evento::class);
     }
 
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function compra(): BelongsTo
+    {
+        return $this->belongsTo(Compra::class);
+    }
+
+    // Texto corto del asiento, por ejemplo "A-F2-5" o "DERECHO-5".
     public function codigo(): string
     {
-        return $this->fila . $this->numero;
+        return implode('-', array_filter([$this->bloque, $this->fila, $this->numero], fn ($parte) => $parte !== ''));
     }
 }

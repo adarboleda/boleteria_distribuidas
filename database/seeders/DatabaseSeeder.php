@@ -3,31 +3,50 @@
 namespace Database\Seeders;
 
 use App\Models\Evento;
+use App\Models\User;
+use App\Services\EventoService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
-{
-    $eventos = [
-        ['Concierto de Rock', 'Teatro Nacional', 30, 5, 8],
-        ['Obra de Teatro',    'Teatro Sucre',    45, 4, 10],
-    ];
-
-    foreach ($eventos as [$nombre, $lugar, $dias, $filas, $porFila]) {
-        $evento = Evento::updateOrCreate(
-            ['nombre' => $nombre],
-            ['lugar' => $lugar, 'fecha' => now()->addDays($dias)],
+    {
+        User::updateOrCreate(
+            ['email' => 'admin@boleteria.test'],
+            ['name' => 'Administrador', 'password' => Hash::make('admin12345'), 'rol' => 'admin'],
         );
 
-        foreach (range('A', chr(ord('A') + $filas - 1)) as $fila) {
-            for ($numero = 1; $numero <= $porFila; $numero++) {
-                $evento->asientos()->firstOrCreate(
-                    ['fila' => $fila, 'numero' => $numero],
-                    ['estado' => 'libre'],
-                );
+        User::updateOrCreate(
+            ['email' => 'cliente@boleteria.test'],
+            ['name' => 'Cliente Demo', 'password' => Hash::make('cliente123'), 'rol' => 'cliente'],
+        );
+
+        $servicio = app(EventoService::class);
+
+        $eventos = [
+            [
+                'nombre' => 'Karol G - Viajando por el mundo',
+                'recinto' => 'estadio_atahualpa',
+                'imagen_url' => 'https://picsum.photos/seed/karolg/800/450',
+                'inicia_en' => '2027-01-15 20:00:00',
+                'termina_en' => '2027-01-15 23:00:00',
+            ],
+            [
+                'nombre' => 'Obra de teatro: Hamlet',
+                'recinto' => 'teatro_bolivar',
+                'imagen_url' => 'https://picsum.photos/seed/hamlet/800/450',
+                'inicia_en' => '2027-01-20 19:00:00',
+                'termina_en' => '2027-01-20 21:00:00',
+            ],
+        ];
+
+        foreach ($eventos as $datos) {
+            if (Evento::where('nombre', $datos['nombre'])->exists()) {
+                continue;
             }
+
+            $servicio->crear($datos + ['publicado' => true]);
         }
     }
-}
 }

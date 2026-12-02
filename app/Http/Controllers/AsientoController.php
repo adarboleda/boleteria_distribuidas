@@ -5,23 +5,25 @@ namespace App\Http\Controllers;
 use App\Models\Asiento;
 use App\Services\ReservaService;
 use Illuminate\Http\Request;
-use RuntimeException;
 
 class AsientoController extends Controller
 {
-    public function reservar(Request $request, Asiento $asiento, ReservaService $servicio)
+    public function reservar(Request $request, ReservaService $servicio)
     {
-        $nombre = trim((string) $request->input('nombre'));
+        $datos = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:' . config('boleteria.max_asientos_por_persona')],
+            'ids.*' => ['integer', 'exists:asientos,id'],
+        ]);
 
-        if ($nombre === '') {
-            return response()->json(['error' => 'Escribe tu nombre primero'], 422);
-        }
+        // Las excepciones de negocio se convierten en 409 en App\Exceptions\NegocioException.
+        $servicio->reservar($request->user(), $datos['ids']);
 
-        try {
-            $servicio->reservar($asiento, $nombre);
-        } catch (RuntimeException $e) {
-            return response()->json(['error' => $e->getMessage()], 409);
-        }
+        return response()->json(['ok' => true]);
+    }
+
+    public function liberar(Request $request, Asiento $asiento, ReservaService $servicio)
+    {
+        $servicio->liberar($request->user(), $asiento);
 
         return response()->json(['ok' => true]);
     }

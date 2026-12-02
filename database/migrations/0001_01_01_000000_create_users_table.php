@@ -19,12 +19,14 @@ return new class extends Migration
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
-            //primer funcion
-            //$table->string('variable')->nullable();
-            //segunda funcion
-            //$table->dropColumn('variable');
+            //primer 
+            //migrations/evento_table.php
+            //segundo
+            //modelo/evento.php
             //view
             //<p>{{ $evento->descripcion }}</p>
+            //docker
+            //docker compose exec app php artisan migrate:fresh --seed
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

@@ -148,6 +148,7 @@
             gap: 16px;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
+            scrollbar-width: none;
             margin: 0 0 32px;
             padding-bottom: 8px;
         }
@@ -255,3 +256,41 @@
         </div>
     @endif
 @endsection
+
+@push('scripts')
+    <script>
+        // Carrusel de destacados: cambia de evento cada 4 segundos. Se pausa al pasar el mouse o
+        // al enfocar una tarjeta, y no se mueve si el sistema pide reducir el movimiento.
+        (() => {
+            const carrusel = document.querySelector('.destacados');
+            if (!carrusel || carrusel.children.length < 2) return;
+
+            const tarjetas = [...carrusel.children];
+            const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let indice = 0;
+            let pausado = false;
+
+            const irA = (n) => {
+                indice = n;
+                carrusel.scrollTo({ left: tarjetas[n].offsetLeft - carrusel.offsetLeft, behavior: reducirMovimiento ? 'auto' : 'smooth' });
+            };
+
+            setInterval(() => {
+                if (!pausado) irA((indice + 1) % tarjetas.length);
+            }, 4000);
+
+            // Si la persona desliza a mano, el siguiente cambio sale de la tarjeta visible.
+            carrusel.addEventListener('scroll', () => {
+                const cercana = tarjetas.reduce((mejor, t, i) =>
+                    Math.abs(t.offsetLeft - carrusel.offsetLeft - carrusel.scrollLeft) <
+                    Math.abs(tarjetas[mejor].offsetLeft - carrusel.offsetLeft - carrusel.scrollLeft) ? i : mejor, 0);
+                indice = cercana;
+            }, { passive: true });
+
+            carrusel.addEventListener('mouseenter', () => pausado = true);
+            carrusel.addEventListener('mouseleave', () => pausado = false);
+            carrusel.addEventListener('focusin', () => pausado = true);
+            carrusel.addEventListener('focusout', () => pausado = false);
+        })();
+    </script>
+@endpush

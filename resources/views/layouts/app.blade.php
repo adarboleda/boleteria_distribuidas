@@ -31,7 +31,7 @@
         :focus-visible { outline: 3px solid var(--magenta); outline-offset: 2px; }
 
         .barra {
-            background: var(--negro);
+            background: #5c3870;
             color: #fff;
             display: flex;
             align-items: center;

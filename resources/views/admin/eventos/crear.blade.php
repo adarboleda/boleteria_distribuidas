@@ -61,6 +61,7 @@
                 <div class="campo">
                     <label for="termina_en">Fin</label>
                     <input id="termina_en" type="datetime-local" name="termina_en" value="{{ old('termina_en') }}" required>
+                    <p id="fin-aviso" class="error-campo" hidden></p>
                 </div>
 
                 <div class="campo">
@@ -116,12 +117,16 @@
             };
             // El fin nunca puede quedar antes del inicio, ni el mismo día con una hora anterior.
             // Si lo hace, el formulario no se envía y el navegador muestra el motivo.
+            const avisoFin = document.getElementById('fin-aviso');
             const sincronizarFechas = () => {
                 fin.min = inicio.value && inicio.value > minimo ? inicio.value : minimo;
-                if (inicio.value && fin.value && fin.value < inicio.value) {
-                    fin.setCustomValidity('La fecha de fin debe ser posterior a la fecha de inicio');
+                // Una hora de fin igual o anterior al inicio se borra y se avisa: no se puede elegir.
+                if (inicio.value && fin.value && fin.value <= inicio.value) {
+                    fin.value = '';
+                    avisoFin.textContent = 'La hora de fin debe ser posterior a la de inicio. Elige otra.';
+                    avisoFin.hidden = false;
                 } else {
-                    fin.setCustomValidity('');
+                    avisoFin.hidden = true;
                 }
             };
             ['input', 'change'].forEach((evento) => {

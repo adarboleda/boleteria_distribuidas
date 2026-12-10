@@ -12,7 +12,7 @@ class AsientoController extends Controller
     {
         $datos = $request->validate([
             'ids' => ['required', 'array', 'min:1', 'max:' . config('boleteria.max_asientos_por_persona')],
-            'ids.*' => ['integer', 'exists:asientos,id'],
+            'ids.*' => ['integer', 'distinct', 'exists:asientos,id'],
         ]);
 
         // Las excepciones de negocio se convierten en 409 en App\Exceptions\NegocioException.

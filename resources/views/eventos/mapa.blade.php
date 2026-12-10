@@ -60,6 +60,12 @@
         .totales .total { font-family: var(--display); font-weight: 800; color: var(--morado); font-size: 30px; line-height: 1; padding-top: 4px; }
         .vacio { text-align: center; color: var(--texto-suave); background: var(--gris); padding: 12px; border-radius: 6px; }
         .estado { font-size: 14px; color: var(--texto-suave); margin-top: 10px; min-height: 20px; }
+        .aviso {
+            margin: 0 auto 16px; max-width: 560px; padding: 12px 18px; border-radius: 8px;
+            background: #ffd23f; color: #3b2600; border: 2px solid #ffb703; font-weight: 700;
+            font-size: 16px; text-align: center; box-shadow: 0 6px 18px rgba(255,183,3,.35);
+        }
+        .aviso[hidden] { display: none; }
 
         @media (max-width: 860px) {
             .escena { grid-template-columns: 1fr; }
@@ -124,6 +130,7 @@
                         <button type="button" class="boton secundario" id="volver">Volver al mapa</button>
                         <h2 id="bloque-titulo"></h2>
                     </div>
+                    <div class="aviso" id="aviso-bloque" role="alert" hidden></div>
                     <div class="filas" id="filas"></div>
                 </div>
             </div>
@@ -169,8 +176,12 @@
             return Object.values(asientos).filter((a) => a.mio);
         }
 
+        // Dentro de la vista de un bloque el aviso aparece sobre los asientos; si no, en el panel del pedido.
         function mostrarError(texto) {
-            mensaje.textContent = texto;
+            const aviso = document.getElementById('aviso-bloque');
+            aviso.textContent = texto;
+            aviso.hidden = !texto;
+            mensaje.textContent = vista ? '' : texto;
         }
 
         // ---- Mapa general: hover muestra nombre y precio, clic abre los asientos del bloque ----
@@ -273,9 +284,20 @@
                 body: JSON.stringify({ ids }),
             });
 
+            if (respuesta.status === 401) {
+                window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+                return;
+            }
+
             if (!respuesta.ok) {
                 const datos = await respuesta.json().catch(() => ({}));
-                mostrarError(datos.error || 'No se pudo reservar el asiento');
+                if (respuesta.status === 419) {
+                    mostrarError('Tu sesión caducó. Recarga la página e inténtalo de nuevo.');
+                } else if (respuesta.status === 429) {
+                    mostrarError('Hiciste demasiadas reservas seguidas. Espera un minuto e inténtalo de nuevo.');
+                } else {
+                    mostrarError(datos.error || 'Ese asiento ya no está disponible. Elige otro.');
+                }
                 return;
             }
 

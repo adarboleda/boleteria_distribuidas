@@ -17,12 +17,13 @@ class AuthController extends Controller
     public function registrar(Request $request)
     {
         $datos = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'name' => ['required', 'string', 'max:120', 'regex:/^[\pL\s.\'-]+$/u'],
+            'email' => ['required', 'email:rfc', 'max:190', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Escribe tu nombre',
             'email.required' => 'Escribe tu correo',
+            'name.regex' => 'El nombre solo puede tener letras, espacios, puntos, apóstrofes y guiones',
             'email.email' => 'El correo no es válido',
             'email.unique' => 'Ya existe una cuenta con ese correo. Inicia sesión.',
             'password.required' => 'Escribe una contraseña',
@@ -42,16 +43,22 @@ class AuthController extends Controller
         return redirect('/');
     }
 
-    public function mostrarLogin()
+    public function mostrarLogin(Request $request)
     {
+        // Solo rutas internas (empiezan con "/" y no con "//") para evitar redirecciones externas.
+        $siguiente = (string) $request->query('next', '');
+        if (str_starts_with($siguiente, '/') && ! str_starts_with($siguiente, '//')) {
+            $request->session()->put('url.intended', $siguiente);
+        }
+
         return view('auth.login');
     }
 
     public function entrar(Request $request)
     {
         $datos = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'email', 'max:190'],
+            'password' => ['required', 'string', 'max:255'],
         ]);
 
         if (! Auth::attempt($datos)) {

@@ -134,6 +134,9 @@
             line-height: 1.05;
             min-height: 2.1em;
             margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
         .info .meta {
             flex: 1 1 auto;

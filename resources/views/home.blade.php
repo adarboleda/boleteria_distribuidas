@@ -142,6 +142,38 @@
             text-underline-offset: 3px;
         }
 
+        /* Carrusel de destacados: se desliza con el dedo o la rueda; sin JavaScript. */
+        .destacados {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            margin: 0 0 32px;
+            padding-bottom: 8px;
+        }
+        .destacado {
+            flex: 0 0 min(88%, 760px);
+            aspect-ratio: 16/7;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            scroll-snap-align: start;
+            background: #2b2730 center / cover no-repeat;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: flex-end;
+        }
+        .destacado-texto {
+            width: 100%;
+            padding: 18px 22px;
+            background: rgba(22, 22, 22, .6);
+            display: grid;
+            gap: 4px;
+        }
+        .destacado-texto b { font-size: 24px; font-weight: 600; line-height: 1.2; }
+        .destacado-texto span { font-size: 14px; opacity: .9; }
+
         .vacio {
             background: #fff;
             border-radius: 10px;
@@ -172,6 +204,21 @@
             <button type="submit">Buscar</button>
         </form>
     </section>
+
+    @if($eventos->isNotEmpty())
+        @php($meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'])
+        <section class="destacados" aria-label="Eventos destacados">
+            @foreach($eventos->take(5) as $destacado)
+                <a class="destacado" href="/eventos/{{ $destacado->id }}"
+                   style="background-image:url('{{ $destacado->imagen_url }}')">
+                    <span class="destacado-texto">
+                        <b>{{ $destacado->nombre }}</b>
+                        <span>{{ $destacado->configRecinto()['nombre'] }} · {{ $destacado->inicia_en->format('d') }} {{ $meses[$destacado->inicia_en->month - 1] }} {{ $destacado->inicia_en->format('Y') }}</span>
+                    </span>
+                </a>
+            @endforeach
+        </section>
+    @endif
 
     <div class="encabezado-lista">
         <h2 style="margin:0;">Próximos eventos</h2>

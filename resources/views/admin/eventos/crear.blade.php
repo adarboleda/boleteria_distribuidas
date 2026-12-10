@@ -114,11 +114,25 @@
                 fin.focus();
                 try { fin.showPicker?.(); } catch (e) { /* el navegador puede impedir abrirlo sin clic */ }
             };
+            // El fin nunca puede quedar antes del inicio, ni el mismo día con una hora anterior.
+            // Si lo hace, el formulario no se envía y el navegador muestra el motivo.
+            const sincronizarFechas = () => {
+                fin.min = inicio.value && inicio.value > minimo ? inicio.value : minimo;
+                if (inicio.value && fin.value && fin.value < inicio.value) {
+                    fin.setCustomValidity('La fecha de fin debe ser posterior a la fecha de inicio');
+                } else {
+                    fin.setCustomValidity('');
+                }
+            };
+            ['input', 'change'].forEach((evento) => {
+                inicio.addEventListener(evento, sincronizarFechas);
+                fin.addEventListener(evento, sincronizarFechas);
+            });
             inicio.addEventListener('change', () => {
                 if (!inicio.value) return;
-                fin.min = inicio.value > minimo ? inicio.value : minimo;
                 setTimeout(saltarAlFin, 150);
             });
+            sincronizarFechas();
             inicio.addEventListener('blur', () => {
                 if (inicio.value && document.activeElement !== fin) saltarAlFin();
             });

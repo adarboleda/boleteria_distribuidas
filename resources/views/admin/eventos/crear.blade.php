@@ -60,12 +60,18 @@
             inicio.min = minimo;
             fin.min = minimo;
             // El fin no puede ser anterior al inicio elegido.
+            // Tras elegir el inicio, el cursor pasa al fin. Se espera a que se cierre el calendario del inicio.
+            const saltarAlFin = () => {
+                fin.focus();
+                try { fin.showPicker?.(); } catch (e) { /* el navegador puede impedir abrirlo sin clic */ }
+            };
             inicio.addEventListener('change', () => {
                 if (!inicio.value) return;
                 fin.min = inicio.value > minimo ? inicio.value : minimo;
-                // Tras elegir el inicio, el cursor pasa al fin y se abre su calendario.
-                fin.focus();
-                try { fin.showPicker?.(); } catch (e) { /* algunos navegadores no permiten abrirlo solo */ }
+                setTimeout(saltarAlFin, 150);
+            });
+            inicio.addEventListener('blur', () => {
+                if (inicio.value && document.activeElement !== fin) saltarAlFin();
             });
         })();
     </script>

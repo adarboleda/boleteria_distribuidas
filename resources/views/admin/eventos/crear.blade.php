@@ -6,6 +6,11 @@
     <style>
         .crear-grid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 24px; align-items: start; }
         .crear-form { background: #fff; padding: 24px; border-radius: 8px; }
+        /* Fecha con calendario y hora y minuto en listas: las horas anteriores al mínimo no se pueden elegir. */
+        .fecha-hora { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 8px; }
+        .fecha-hora input, .fecha-hora select {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 6px; background: #fff;
+        }
         /* Vista previa con el mismo aspecto que la tarjeta del evento. */
         .previa { position: sticky; top: 16px; }
         .previa-tarjeta { background: #fff; border-radius: 15px; overflow: hidden; outline: 1px solid var(--borde); outline-offset: -1px; }
@@ -54,14 +59,23 @@
                 </div>
 
                 <div class="campo">
-                    <label for="inicia_en">Inicio</label>
-                    <input id="inicia_en" type="datetime-local" name="inicia_en" value="{{ old('inicia_en') }}" required>
+                    <label for="inicia_fecha">Inicio</label>
+                    <div class="fecha-hora">
+                        <input id="inicia_fecha" type="date" aria-label="Fecha de inicio">
+                        <select id="inicia_hora" aria-label="Hora de inicio"></select>
+                        <select id="inicia_minuto" aria-label="Minuto de inicio"></select>
+                    </div>
+                    <input id="inicia_en" type="hidden" name="inicia_en" value="{{ old('inicia_en') }}">
                 </div>
 
                 <div class="campo">
-                    <label for="termina_en">Fin</label>
-                    <input id="termina_en" type="datetime-local" name="termina_en" value="{{ old('termina_en') }}" required>
-                    <p id="fin-aviso" class="error-campo" hidden></p>
+                    <label for="termina_fecha">Fin</label>
+                    <div class="fecha-hora">
+                        <input id="termina_fecha" type="date" aria-label="Fecha de fin">
+                        <select id="termina_hora" aria-label="Hora de fin"></select>
+                        <select id="termina_minuto" aria-label="Minuto de fin"></select>
+                    </div>
+                    <input id="termina_en" type="hidden" name="termina_en" value="{{ old('termina_en') }}">
                 </div>
 
                 <div class="campo">
@@ -99,58 +113,93 @@
 
 @push('scripts')
     <script>
-        // No se pueden elegir fechas anteriores a este momento (hora local del navegador).
         (() => {
             const pad = (n) => String(n).padStart(2, '0');
             const ahora = new Date();
-            const minimo = `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}T${pad(ahora.getHours())}:${pad(ahora.getMinutes())}`;
-            const inicio = document.getElementById('inicia_en');
-            const fin = document.getElementById('termina_en');
+            const hoy = `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}`;
 
-            inicio.min = minimo;
-            fin.min = minimo;
-            // El fin no puede ser anterior al inicio elegido.
-            // Tras elegir el inicio, el cursor pasa al fin. Se espera a que se cierre el calendario del inicio.
-            const saltarAlFin = () => {
-                fin.focus();
-                try { fin.showPicker?.(); } catch (e) { /* el navegador puede impedir abrirlo sin clic */ }
-            };
-            // El fin nunca puede quedar antes del inicio, ni el mismo día con una hora anterior.
-            // Si lo hace, el formulario no se envía y el navegador muestra el motivo.
-            const avisoFin = document.getElementById('fin-aviso');
-            const sincronizarFechas = () => {
-                fin.min = inicio.value && inicio.value > minimo ? inicio.value : minimo;
-                // Una hora de fin igual o anterior al inicio se borra y se avisa: no se puede elegir.
-                if (inicio.value && fin.value && fin.value <= inicio.value) {
-                    fin.value = '';
-                    avisoFin.textContent = 'La hora de fin debe ser posterior a la de inicio. Elige otra.';
-                    avisoFin.hidden = false;
-                } else {
-                    avisoFin.hidden = true;
+            // Hora y minuto como listas. Las opciones anteriores al mínimo quedan deshabilitadas.
+            // minimo() devuelve { fecha: 'AAAA-MM-DD', h, m } o null si no hay límite.
+            function campoFechaHora(prefijo, minimo) {
+                const fecha = document.getElementById(prefijo + '_fecha');
+                const hora = document.getElementById(prefijo + '_hora');
+                const minuto = document.getElementById(prefijo + '_minuto');
+                const oculto = document.getElementById(prefijo === 'inicia' ? 'inicia_en' : 'termina_en');
+
+                hora.add(new Option('--', ''));
+                minuto.add(new Option('--', ''));
+                for (let h = 0; h < 24; h++) hora.add(new Option(pad(h), pad(h)));
+                for (let m = 0; m < 60; m++) minuto.add(new Option(pad(m), pad(m)));
+
+                // Valor que llega por old() tras un error de validación.
+                if (oculto.value) {
+                    const [dia, tiempo] = oculto.value.split('T');
+                    fecha.value = dia;
+                    hora.value = tiempo.slice(0, 2);
+                    minuto.value = tiempo.slice(3, 5);
                 }
-            };
-            ['input', 'change'].forEach((evento) => {
-                inicio.addEventListener(evento, sincronizarFechas);
-                fin.addEventListener(evento, sincronizarFechas);
+
+                const actualizar = () => {
+                    const limite = minimo();
+                    const mismoDia = limite && fecha.value === limite.fecha;
+
+                    if (limite) {
+                        fecha.min = limite.fecha;
+                        if (fecha.value && fecha.value < limite.fecha) fecha.value = '';
+                    }
+
+                    [...hora.options].forEach((o) => {
+                        o.disabled = o.value !== '' && !!(mismoDia && Number(o.value) < limite.h);
+                    });
+                    if (hora.selectedOptions[0]?.disabled) hora.value = '';
+
+                    const horaElegida = Number(hora.value || -1);
+                    [...minuto.options].forEach((o) => {
+                        o.disabled = o.value !== '' && !!(mismoDia && horaElegida === limite.h && Number(o.value) < limite.m);
+                    });
+                    if (minuto.selectedOptions[0]?.disabled) minuto.value = '';
+
+                    const nuevo = fecha.value && hora.value !== '' && minuto.value !== ''
+                        ? `${fecha.value}T${hora.value}:${minuto.value}`
+                        : '';
+                    if (nuevo !== oculto.value) {
+                        oculto.value = nuevo;
+                        oculto.dispatchEvent(new Event('change'));
+                    }
+                };
+
+                [fecha, hora, minuto].forEach((el) => el.addEventListener('change', actualizar));
+                return { actualizar, oculto, fecha, minuto };
+            }
+
+            // Inicio: no antes de este momento.
+            const inicio = campoFechaHora('inicia', () => ({ fecha: hoy, h: ahora.getHours(), m: ahora.getMinutes() }));
+
+            // Fin: estrictamente posterior al inicio (al menos un minuto después).
+            const fin = campoFechaHora('termina', () => {
+                if (!inicio.oculto.value) return null;
+                const base = new Date(inicio.oculto.value + ':00');
+                base.setMinutes(base.getMinutes() + 1);
+                return { fecha: `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`, h: base.getHours(), m: base.getMinutes() };
             });
-            inicio.addEventListener('change', () => {
-                if (!inicio.value) return;
-                setTimeout(saltarAlFin, 150);
+
+            // Al cambiar el inicio se recalcula el fin; al elegir el minuto del inicio, el cursor pasa al fin.
+            inicio.oculto.addEventListener('change', fin.actualizar);
+            document.getElementById('inicia_minuto').addEventListener('change', () => {
+                if (inicio.oculto.value) document.getElementById('termina_fecha').focus();
             });
-            sincronizarFechas();
-            inicio.addEventListener('blur', () => {
-                if (inicio.value && document.activeElement !== fin) saltarAlFin();
-            });
+
+            inicio.actualizar();
+            fin.actualizar();
         })();
 
-        // Vista previa: la imagen y el nombre se actualizan mientras se escribe.
+        // Vista previa: la imagen, el nombre, el lugar y la fecha se actualizan mientras se escribe.
         (() => {
             const url = document.getElementById('imagen_url');
             const nombre = document.getElementById('nombre');
             const contenedor = document.getElementById('previa-imagen');
             const img = document.getElementById('previa-img');
             const fondo = document.getElementById('previa-fondo');
-            const texto = document.getElementById('previa-texto');
             const titulo = document.getElementById('previa-nombre');
 
             const mostrarImagen = () => {
@@ -173,7 +222,7 @@
 
             // Lugar y fecha, con el mismo formato que la tarjeta del evento.
             const escenario = document.getElementById('recinto');
-            const inicioFecha = document.getElementById('inicia_en');
+            const inicioOculto = document.getElementById('inicia_en');
             const lugar = document.getElementById('previa-lugar');
             const fecha = document.getElementById('previa-fecha');
             const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -183,8 +232,8 @@
                 lugar.textContent = opcion ? opcion.textContent : 'Escenario por elegir';
             };
             const mostrarFecha = () => {
-                // datetime-local entrega "AAAA-MM-DDTHH:mm".
-                const valor = inicioFecha.value;
+                // El valor oculto tiene la forma "AAAA-MM-DDTHH:mm".
+                const valor = inicioOculto.value;
                 if (!valor) { fecha.textContent = 'Fecha y hora por elegir'; return; }
                 const [dia, hora] = valor.split('T');
                 const [anio, mes, d] = dia.split('-');
@@ -192,8 +241,7 @@
             };
 
             escenario.addEventListener('change', mostrarLugar);
-            inicioFecha.addEventListener('change', mostrarFecha);
-            inicioFecha.addEventListener('input', mostrarFecha);
+            inicioOculto.addEventListener('change', mostrarFecha);
 
             titulo.textContent = nombre.value.trim() || 'Nombre del evento';
             mostrarLugar();

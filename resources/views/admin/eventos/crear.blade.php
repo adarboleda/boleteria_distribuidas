@@ -2,48 +2,92 @@
 
 @section('titulo', 'Crear evento')
 
+@push('cabecera')
+    <style>
+        .crear-grid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 24px; align-items: start; }
+        .crear-form { background: #fff; padding: 24px; border-radius: 8px; }
+        /* Vista previa con el mismo aspecto que la tarjeta del evento. */
+        .previa { position: sticky; top: 16px; }
+        .previa-tarjeta { background: #fff; border-radius: 15px; overflow: hidden; outline: 1px solid var(--borde); outline-offset: -1px; }
+        .previa-imagen {
+            position: relative; aspect-ratio: 16/8; background: #2b2730; display: grid; place-items: center;
+            color: var(--texto-suave); font-weight: 600; overflow: hidden;
+        }
+        .previa-fondo { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(22px); }
+        .previa-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+        .previa-imagen[data-estado="cargada"] .previa-texto,
+        .previa-imagen[data-estado="cargada"] .previa-vacio { display: none; }
+        .previa-imagen:not([data-estado="cargada"]) .previa-img,
+        .previa-imagen:not([data-estado="cargada"]) .previa-fondo { display: none; }
+        .previa-cuerpo { padding: 14px 16px 16px; }
+        .previa-cuerpo b { display: block; font-family: var(--display); font-size: 24px; font-weight: 600; line-height: 1.1; color: var(--texto); overflow-wrap: anywhere; }
+        .previa-vacio, .previa-texto { padding: 16px; text-align: center; }
+        @media (max-width: 860px) {
+            .crear-grid { grid-template-columns: 1fr; }
+            .previa { position: static; }
+        }
+    </style>
+@endpush
+
 @section('contenido')
-    <div style="max-width:560px; background:#fff; padding:24px; border-radius:8px;">
-        <h1 style="font-size:36px;">Crear evento</h1>
+    <div class="crear-grid">
+        <div class="crear-form">
+            <h1 style="font-size:36px;">Crear evento</h1>
 
-        <form method="POST" action="/admin/eventos">
-            @csrf
-            <div class="campo">
-                <label for="nombre">Nombre del evento</label>
-                <input id="nombre" type="text" name="nombre" value="{{ old('nombre') }}" required>
+            <form method="POST" action="/admin/eventos">
+                @csrf
+                <div class="campo">
+                    <label for="nombre">Nombre del evento</label>
+                    <input id="nombre" type="text" name="nombre" value="{{ old('nombre') }}" maxlength="60" required>
+                </div>
+
+                <div class="campo">
+                    <label for="recinto">Escenario</label>
+                    <select id="recinto" name="recinto" required>
+                        @foreach($recintos as $clave => $recinto)
+                            <option value="{{ $clave }}" @selected(old('recinto') === $clave)>{{ $recinto['nombre'] }} ({{ $recinto['ciudad'] }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="inicia_en">Inicio</label>
+                    <input id="inicia_en" type="datetime-local" name="inicia_en" value="{{ old('inicia_en') }}" required>
+                </div>
+
+                <div class="campo">
+                    <label for="termina_en">Fin</label>
+                    <input id="termina_en" type="datetime-local" name="termina_en" value="{{ old('termina_en') }}" required>
+                </div>
+
+                <div class="campo">
+                    <label for="imagen_url">URL de la imagen</label>
+                    <input id="imagen_url" type="url" name="imagen_url" value="{{ old('imagen_url') }}" placeholder="https://...">
+                </div>
+
+                <div class="campo" style="display:flex; gap:8px; align-items:center;">
+                    <input id="publicado" type="checkbox" name="publicado" value="1" @checked(old('publicado'))>
+                    <label for="publicado" style="margin:0;">Publicar ahora</label>
+                </div>
+
+                <button class="boton" type="submit">Guardar evento</button>
+            </form>
+        </div>
+
+        {{-- Vista previa: cómo se verá la tarjeta del evento en el panel principal. --}}
+        <aside class="previa" aria-label="Vista previa del evento">
+            <div class="previa-tarjeta">
+                <div class="previa-imagen" id="previa-imagen" data-estado="vacia">
+                    <div class="previa-fondo" id="previa-fondo"></div>
+                    <img class="previa-img" id="previa-img" alt="">
+                    <span class="previa-vacio">Escribe la URL de la imagen para verla aquí</span>
+                    <span class="previa-texto" id="previa-texto">No se pudo cargar la imagen</span>
+                </div>
+                <div class="previa-cuerpo">
+                    <b id="previa-nombre">Nombre del evento</b>
+                </div>
             </div>
-
-            <div class="campo">
-                <label for="recinto">Escenario</label>
-                <select id="recinto" name="recinto" required>
-                    @foreach($recintos as $clave => $recinto)
-                        <option value="{{ $clave }}" @selected(old('recinto') === $clave)>{{ $recinto['nombre'] }} ({{ $recinto['ciudad'] }})</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="campo">
-                <label for="inicia_en">Inicio</label>
-                <input id="inicia_en" type="datetime-local" name="inicia_en" value="{{ old('inicia_en') }}" required>
-            </div>
-
-            <div class="campo">
-                <label for="termina_en">Fin</label>
-                <input id="termina_en" type="datetime-local" name="termina_en" value="{{ old('termina_en') }}" required>
-            </div>
-
-            <div class="campo">
-                <label for="imagen_url">URL de la imagen</label>
-                <input id="imagen_url" type="url" name="imagen_url" value="{{ old('imagen_url') }}" placeholder="https://...">
-            </div>
-
-            <div class="campo" style="display:flex; gap:8px; align-items:center;">
-                <input id="publicado" type="checkbox" name="publicado" value="1" @checked(old('publicado'))>
-                <label for="publicado" style="margin:0;">Publicar ahora</label>
-            </div>
-
-            <button class="boton" type="submit">Guardar evento</button>
-        </form>
+        </aside>
     </div>
 @endsection
 
@@ -73,6 +117,38 @@
             inicio.addEventListener('blur', () => {
                 if (inicio.value && document.activeElement !== fin) saltarAlFin();
             });
+        })();
+
+        // Vista previa: la imagen y el nombre se actualizan mientras se escribe.
+        (() => {
+            const url = document.getElementById('imagen_url');
+            const nombre = document.getElementById('nombre');
+            const contenedor = document.getElementById('previa-imagen');
+            const img = document.getElementById('previa-img');
+            const fondo = document.getElementById('previa-fondo');
+            const texto = document.getElementById('previa-texto');
+            const titulo = document.getElementById('previa-nombre');
+
+            const mostrarImagen = () => {
+                const direccion = url.value.trim();
+                if (!direccion) {
+                    contenedor.dataset.estado = 'vacia';
+                    img.removeAttribute('src');
+                    fondo.style.backgroundImage = '';
+                    return;
+                }
+                contenedor.dataset.estado = 'cargando';
+                img.src = direccion;
+                fondo.style.backgroundImage = `url('${direccion.replace(/'/g, '%27')}')`;
+            };
+
+            img.addEventListener('load', () => { contenedor.dataset.estado = 'cargada'; });
+            img.addEventListener('error', () => { contenedor.dataset.estado = 'error'; });
+            url.addEventListener('input', mostrarImagen);
+            nombre.addEventListener('input', () => { titulo.textContent = nombre.value.trim() || 'Nombre del evento'; });
+
+            titulo.textContent = nombre.value.trim() || 'Nombre del evento';
+            mostrarImagen();
         })();
     </script>
 @endpush

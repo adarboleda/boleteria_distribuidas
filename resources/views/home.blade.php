@@ -135,7 +135,8 @@
         }
         .info p { margin: 0; color: var(--texto-suave); font-size: 15px; }
         .info .ver {
-            margin-top: 10px;
+            margin-top: auto;
+            padding-top: 10px;
             color: var(--morado);
             font-weight: 600;
             font-size: 15px;

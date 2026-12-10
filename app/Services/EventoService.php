@@ -63,10 +63,10 @@ class EventoService
         DB::transaction(function () use ($evento) {
             $nombre = $evento->nombre;
 
-            foreach ($evento->compras()->with('user')->get() as $compra) {
+            foreach ($evento->compras()->with('usuario')->get() as $compra) {
                 $total = (float) $compra->total;
 
-                $compra->user->notify(new EventoCancelado($nombre, $total));
+                $compra->usuario->notify(new EventoCancelado($nombre, $total));
 
                 Log::info('evento.eliminado.devolucion', [
                     'evento_id' => $evento->id,
@@ -78,11 +78,11 @@ class EventoService
 
             // Asientos reservados sin compra (reservas en curso): se avisa y se liberan.
             $reservasSinCompra = $evento->asientos()->where('estado', 'reservado')->whereNull('compra_id')
-                ->whereNotNull('user_id')->with('user')->get()
+                ->whereNotNull('user_id')->with('usuario')->get()
                 ->unique('user_id');
 
             foreach ($reservasSinCompra as $asiento) {
-                $asiento->user->notify(new EventoCancelado($nombre));
+                $asiento->usuario->notify(new EventoCancelado($nombre));
             }
 
             $evento->asientos()->delete();

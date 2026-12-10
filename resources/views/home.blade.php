@@ -5,7 +5,7 @@
 @push('cabecera')
     <style>
         .franja {
-            background: #5c3870;
+            background: var(--negro);
             color: #fff;
             margin: -24px -16px 28px;
             padding: 44px 24px 36px;

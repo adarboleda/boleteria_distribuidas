@@ -95,8 +95,9 @@
             font-weight: 600;
         }
         .boleto-cuerpo {
-            display: grid;
-            grid-template-columns: 74px 1fr;
+            display: flex;
+            align-items: stretch;
+            flex: 1 0 auto;
             position: relative;
         }
         .boleto-cuerpo::before {
@@ -111,6 +112,7 @@
             background: var(--morado);
             color: #fff;
             text-align: center;
+            flex: 0 0 74px;
             padding: 14px 6px;
             display: flex;
             flex-direction: column;
@@ -123,7 +125,7 @@
             font-weight: 600;
         }
         .fecha span { font-size: 13px; font-weight: 600; opacity: .9; }
-        .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+        .info { flex: 1 1 auto; min-width: 0; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
         .info h3 {
             font-family: var(--display);
             font-size: 26px;

@@ -60,7 +60,13 @@
             inicio.min = minimo;
             fin.min = minimo;
             // El fin no puede ser anterior al inicio elegido.
-            inicio.addEventListener('change', () => { if (inicio.value) fin.min = inicio.value > minimo ? inicio.value : minimo; });
+            inicio.addEventListener('change', () => {
+                if (!inicio.value) return;
+                fin.min = inicio.value > minimo ? inicio.value : minimo;
+                // Tras elegir el inicio, el cursor pasa al fin y se abre su calendario.
+                fin.focus();
+                try { fin.showPicker?.(); } catch (e) { /* algunos navegadores no permiten abrirlo solo */ }
+            });
         })();
     </script>
 @endpush

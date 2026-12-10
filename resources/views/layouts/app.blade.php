@@ -90,6 +90,15 @@
         h1 { font-size: 44px; }
         h2 { font-size: 30px; }
 
+        @media (max-width: 640px) {
+            .barra { padding: 12px 16px; gap: 10px; }
+            .marca { font-size: 24px; }
+            .menu { gap: 8px 16px; font-size: 14px; }
+            .contenedor { padding: 20px 16px; }
+            h1 { font-size: 36px; }
+            h2 { font-size: 26px; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             * { transition: none !important; animation: none !important; }
         }

@@ -184,7 +184,18 @@
         }
 
         @media (max-width: 560px) {
-            .franja { margin: -24px -16px 22px; padding: 32px 18px 28px; }
+            .franja { margin: -20px -16px 22px; padding: 28px 18px 24px; }
+            .franja h1 { font-size: 44px; }
+            .franja p { font-size: 16px; margin-bottom: 20px; }
+            /* En celular la búsqueda se apila: campo, escenario y botón a todo el ancho. */
+            .busqueda { flex-direction: column; border-radius: 14px; }
+            .busqueda input,
+            .busqueda select { flex: none; width: 100%; border-left: 0; border-top: 1px solid var(--borde); }
+            .busqueda input { border-top: 0; }
+            .busqueda button { width: 100%; padding: 15px; border-radius: 0 0 14px 14px; }
+            .boletos { grid-template-columns: 1fr; }
+            .destacado { flex-basis: 90%; }
+            .destacado-texto b { font-size: 20px; }
         }
     </style>
 @endpush

@@ -23,6 +23,7 @@
         .previa-imagen:not([data-estado="cargada"]) .previa-fondo { display: none; }
         .previa-cuerpo { padding: 14px 16px 16px; }
         .previa-cuerpo b { display: block; font-family: var(--display); font-size: 24px; font-weight: 600; line-height: 1.1; color: var(--texto); overflow-wrap: anywhere; }
+        .previa-cuerpo p { margin: 4px 0 0; color: var(--texto-suave); font-size: 15px; }
         .previa-vacio, .previa-texto { padding: 16px; text-align: center; }
         @media (max-width: 860px) {
             .crear-grid { grid-template-columns: 1fr; }
@@ -87,6 +88,8 @@
                 </div>
                 <div class="previa-cuerpo">
                     <b id="previa-nombre">Nombre del evento</b>
+                    <p id="previa-lugar">Escenario por elegir</p>
+                    <p id="previa-fecha">Fecha y hora por elegir</p>
                 </div>
             </div>
         </aside>
@@ -149,7 +152,33 @@
             url.addEventListener('input', mostrarImagen);
             nombre.addEventListener('input', () => { titulo.textContent = nombre.value.trim() || 'Nombre del evento'; });
 
+            // Lugar y fecha, con el mismo formato que la tarjeta del evento.
+            const escenario = document.getElementById('recinto');
+            const inicioFecha = document.getElementById('inicia_en');
+            const lugar = document.getElementById('previa-lugar');
+            const fecha = document.getElementById('previa-fecha');
+            const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+            const mostrarLugar = () => {
+                const opcion = escenario.options[escenario.selectedIndex];
+                lugar.textContent = opcion ? opcion.textContent : 'Escenario por elegir';
+            };
+            const mostrarFecha = () => {
+                // datetime-local entrega "AAAA-MM-DDTHH:mm".
+                const valor = inicioFecha.value;
+                if (!valor) { fecha.textContent = 'Fecha y hora por elegir'; return; }
+                const [dia, hora] = valor.split('T');
+                const [anio, mes, d] = dia.split('-');
+                fecha.textContent = `${d} ${meses[Number(mes) - 1]} ${anio} · ${hora} h`;
+            };
+
+            escenario.addEventListener('change', mostrarLugar);
+            inicioFecha.addEventListener('change', mostrarFecha);
+            inicioFecha.addEventListener('input', mostrarFecha);
+
             titulo.textContent = nombre.value.trim() || 'Nombre del evento';
+            mostrarLugar();
+            mostrarFecha();
             mostrarImagen();
         })();
     </script>

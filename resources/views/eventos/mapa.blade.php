@@ -10,10 +10,19 @@
 
         /* Imagen del evento: banda ancha con el nombre y los datos sobre ella. */
         .evento-banner {
-            margin: 0 0 20px; border-radius: 15px; overflow: hidden; aspect-ratio: 16/5;
-            background: #2b2730 center / cover no-repeat; display: flex; align-items: flex-end;
+            position: relative; margin: 0 0 20px; border-radius: 15px; overflow: hidden; aspect-ratio: 16/5;
+            background: #2b2730; display: flex; align-items: flex-end;
         }
-        .evento-banner-texto { width: 100%; margin: 0; padding: 18px 22px; background: rgba(22, 22, 22, .6); color: #fff; }
+        .evento-banner-fondo {
+            position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(22px);
+        }
+        .evento-banner-img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+        }
+        .evento-banner-texto {
+            position: relative; z-index: 1; width: 100%; margin: 0; padding: 18px 22px;
+            background: rgba(22, 22, 22, .6); color: #fff;
+        }
         .evento-banner-texto h1 { font-size: 36px; margin: 0 0 4px; color: #fff; }
         .evento-banner-texto p { margin: 0; font-weight: 600; color: #e6e1ec; }
         @media (max-width: 560px) {
@@ -90,8 +99,11 @@
 
 @section('contenido')
     @if($evento->imagen_url)
-        <figure class="evento-banner" role="img" aria-label="Imagen del evento {{ $evento->nombre }}"
-                style="background-image:url('{{ $evento->imagen_url }}')">
+        <figure class="evento-banner">
+            {{-- Fondo: la misma imagen, ampliada y desenfocada, para llenar el espacio sobrante. --}}
+            <div class="evento-banner-fondo" style="background-image:url('{{ $evento->imagen_url }}')" aria-hidden="true"></div>
+            {{-- Imagen completa, sin recortar. --}}
+            <img class="evento-banner-img" src="{{ $evento->imagen_url }}" alt="Imagen del evento {{ $evento->nombre }}">
             <figcaption class="evento-banner-texto">
                 <h1>{{ $evento->nombre }}</h1>
                 <p>{{ $recinto['nombre'] }}, {{ $recinto['ciudad'] }} · {{ $evento->inicia_en->format('d/m/Y · H:i') }}</p>

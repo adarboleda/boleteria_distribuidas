@@ -126,12 +126,21 @@
         }
         .fecha span { font-size: 13px; font-weight: 600; opacity: .9; }
         .info { flex: 1 1 auto; min-width: 0; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+        /* El título reserva el alto de dos líneas; el lugar y la hora quedan centrados debajo. */
         .info h3 {
             font-family: var(--display);
             font-size: 26px;
             font-weight: 600;
             line-height: 1.05;
+            min-height: 2.1em;
             margin: 0;
+        }
+        .info .meta {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
         }
         .info p { margin: 0; color: var(--texto-suave); font-size: 15px; }
         .info .ver {
@@ -260,8 +269,10 @@
                         </div>
                         <div class="info">
                             <h3>{{ $evento->nombre }}</h3>
-                            <p>{{ $evento->configRecinto()['nombre'] }}</p>
-                            <p>{{ $evento->inicia_en->format('H:i') }} h</p>
+                            <div class="meta">
+                                <p>{{ $evento->configRecinto()['nombre'] }}</p>
+                                <p>{{ $evento->inicia_en->format('H:i') }} h</p>
+                            </div>
                             <span class="ver">Ver asientos</span>
                         </div>
                     </div>

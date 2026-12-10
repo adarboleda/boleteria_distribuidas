@@ -11,41 +11,44 @@
             padding: 44px 24px 36px;
         }
         .franja h1 {
-            font-size: clamp(44px, 7vw, 76px);
-            margin: 0 0 6px;
-            letter-spacing: -.01em;
+            font-size: clamp(48px, 7vw, 84px);
+            margin: 0 0 10px;
+            letter-spacing: -.005em;
         }
         .franja p {
-            margin: 0 0 22px;
+            margin: 0 0 26px;
             color: #cfc8d8;
             font-size: 17px;
             max-width: 560px;
         }
+        /* Una sola barra continua: campo, escenario y botón comparten borde. */
         .busqueda {
             display: flex;
-            gap: 10px;
+            max-width: 780px;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
             flex-wrap: wrap;
-            max-width: 760px;
         }
         .busqueda input,
         .busqueda select {
             border: 0;
-            background: #fff;
+            background: transparent;
             color: var(--texto);
-            padding: 13px 14px;
-            border-radius: 6px;
+            padding: 15px 16px;
+            border-radius: 0;
         }
         .busqueda input { flex: 1 1 260px; }
-        .busqueda select { flex: 0 1 260px; }
+        .busqueda select { flex: 0 1 240px; border-left: 1px solid var(--borde); }
         .busqueda button {
-            background: #c79be0;
-            color: var(--negro);
+            background: var(--magenta);
+            color: #fff;
             border: 0;
-            padding: 13px 20px;
-            border-radius: 6px;
+            padding: 15px 26px;
             font-weight: 800;
             cursor: pointer;
         }
+        .busqueda button:hover { background: #b824b3; }
 
         .encabezado-lista {
             display: flex;
@@ -72,13 +75,11 @@
             flex-direction: column;
             text-decoration: none;
             color: inherit;
-            box-shadow: 0 1px 0 rgba(0,0,0,.04);
-            transition: transform .18s ease, box-shadow .18s ease;
+            outline: 1px solid var(--borde);
+            outline-offset: -1px;
         }
-        .boleto:hover, .boleto:focus-visible {
-            transform: translateY(-3px);
-            box-shadow: 0 14px 28px rgba(22,20,24,.14);
-        }
+        /* Al pasar, solo cambia el borde: sin elevar la tarjeta. */
+        .boleto:hover, .boleto:focus-visible { outline-color: var(--morado); }
         .boleto-imagen {
             aspect-ratio: 16/8;
             background: #2a2730 center / cover no-repeat;
@@ -136,6 +137,9 @@
             color: var(--morado);
             font-weight: 700;
             font-size: 15px;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 3px;
         }
 
         .vacio {
@@ -148,10 +152,6 @@
 
         @media (max-width: 560px) {
             .franja { margin: -24px -16px 22px; padding: 32px 18px 28px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .boleto { transition: none; }
-            .boleto:hover, .boleto:focus-visible { transform: none; }
         }
     </style>
 @endpush

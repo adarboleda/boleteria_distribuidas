@@ -6,8 +6,8 @@
     <style>
         .crear-grid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 24px; align-items: start; }
         .crear-form { background: #fff; padding: 24px; border-radius: 8px; }
-        /* Fecha con calendario y hora y minuto en listas: las horas anteriores al mínimo no se pueden elegir. */
-        .fecha-hora { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 8px; }
+        /* Fecha con calendario y hora en una lista de intervalos de 15 minutos. */
+        .fecha-hora { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; }
         .fecha-hora input, .fecha-hora select {
             width: 100%; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 6px; background: #fff;
         }
@@ -63,7 +63,6 @@
                     <div class="fecha-hora">
                         <input id="inicia_fecha" type="date" aria-label="Fecha de inicio">
                         <select id="inicia_hora" aria-label="Hora de inicio"></select>
-                        <select id="inicia_minuto" aria-label="Minuto de inicio"></select>
                     </div>
                     <input id="inicia_en" type="hidden" name="inicia_en" value="{{ old('inicia_en') }}">
                 </div>
@@ -73,7 +72,6 @@
                     <div class="fecha-hora">
                         <input id="termina_fecha" type="date" aria-label="Fecha de fin">
                         <select id="termina_hora" aria-label="Hora de fin"></select>
-                        <select id="termina_minuto" aria-label="Minuto de fin"></select>
                     </div>
                     <input id="termina_en" type="hidden" name="termina_en" value="{{ old('termina_en') }}">
                 </div>
@@ -117,31 +115,32 @@
             const pad = (n) => String(n).padStart(2, '0');
             const ahora = new Date();
             const hoy = `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}`;
+            const aMinutos = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
-            // Hora y minuto como listas. Las opciones anteriores al mínimo quedan deshabilitadas.
-            // minimo() devuelve { fecha: 'AAAA-MM-DD', h, m } o null si no hay límite.
+            // Fecha con calendario y hora en intervalos de 15 minutos. Los horarios anteriores al
+            // mínimo quedan deshabilitados. minimo() devuelve { fecha: 'AAAA-MM-DD', minutos } o null.
             function campoFechaHora(prefijo, minimo) {
                 const fecha = document.getElementById(prefijo + '_fecha');
                 const hora = document.getElementById(prefijo + '_hora');
-                const minuto = document.getElementById(prefijo + '_minuto');
                 const oculto = document.getElementById(prefijo === 'inicia' ? 'inicia_en' : 'termina_en');
 
-                hora.add(new Option('--', ''));
-                minuto.add(new Option('--', ''));
-                for (let h = 0; h < 24; h++) hora.add(new Option(pad(h), pad(h)));
-                for (let m = 0; m < 60; m++) minuto.add(new Option(pad(m), pad(m)));
+                hora.add(new Option('Elige la hora', ''));
+                for (let minutos = 0; minutos < 24 * 60; minutos += 15) {
+                    const valor = `${pad(Math.floor(minutos / 60))}:${pad(minutos % 60)}`;
+                    hora.add(new Option(valor, valor));
+                }
 
                 // Valor que llega por old() tras un error de validación.
                 if (oculto.value) {
                     const [dia, tiempo] = oculto.value.split('T');
                     fecha.value = dia;
-                    hora.value = tiempo.slice(0, 2);
-                    minuto.value = tiempo.slice(3, 5);
+                    if (![...hora.options].some((o) => o.value === tiempo)) hora.add(new Option(tiempo, tiempo));
+                    hora.value = tiempo;
                 }
 
                 const actualizar = () => {
                     const limite = minimo();
-                    const mismoDia = limite && fecha.value === limite.fecha;
+                    const mismoDia = !!limite && fecha.value === limite.fecha;
 
                     if (limite) {
                         fecha.min = limite.fecha;
@@ -149,43 +148,39 @@
                     }
 
                     [...hora.options].forEach((o) => {
-                        o.disabled = o.value !== '' && !!(mismoDia && Number(o.value) < limite.h);
+                        o.disabled = o.value !== '' && !!(mismoDia && aMinutos(o.value) < limite.minutos);
                     });
                     if (hora.selectedOptions[0]?.disabled) hora.value = '';
 
-                    const horaElegida = Number(hora.value || -1);
-                    [...minuto.options].forEach((o) => {
-                        o.disabled = o.value !== '' && !!(mismoDia && horaElegida === limite.h && Number(o.value) < limite.m);
-                    });
-                    if (minuto.selectedOptions[0]?.disabled) minuto.value = '';
-
-                    const nuevo = fecha.value && hora.value !== '' && minuto.value !== ''
-                        ? `${fecha.value}T${hora.value}:${minuto.value}`
-                        : '';
+                    const nuevo = fecha.value && hora.value ? `${fecha.value}T${hora.value}` : '';
                     if (nuevo !== oculto.value) {
                         oculto.value = nuevo;
                         oculto.dispatchEvent(new Event('change'));
                     }
                 };
 
-                [fecha, hora, minuto].forEach((el) => el.addEventListener('change', actualizar));
-                return { actualizar, oculto, fecha, minuto };
+                fecha.addEventListener('change', actualizar);
+                hora.addEventListener('change', actualizar);
+                return { actualizar, oculto };
             }
 
             // Inicio: no antes de este momento.
-            const inicio = campoFechaHora('inicia', () => ({ fecha: hoy, h: ahora.getHours(), m: ahora.getMinutes() }));
+            const inicio = campoFechaHora('inicia', () => ({ fecha: hoy, minutos: ahora.getHours() * 60 + ahora.getMinutes() }));
 
-            // Fin: estrictamente posterior al inicio (al menos un minuto después).
+            // Fin: al menos un minuto después del inicio.
             const fin = campoFechaHora('termina', () => {
                 if (!inicio.oculto.value) return null;
                 const base = new Date(inicio.oculto.value + ':00');
                 base.setMinutes(base.getMinutes() + 1);
-                return { fecha: `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`, h: base.getHours(), m: base.getMinutes() };
+                return {
+                    fecha: `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`,
+                    minutos: base.getHours() * 60 + base.getMinutes(),
+                };
             });
 
-            // Al cambiar el inicio se recalcula el fin; al elegir el minuto del inicio, el cursor pasa al fin.
+            // Al cambiar el inicio se recalcula el fin; al elegir la hora del inicio, el cursor pasa al fin.
             inicio.oculto.addEventListener('change', fin.actualizar);
-            document.getElementById('inicia_minuto').addEventListener('change', () => {
+            document.getElementById('inicia_hora').addEventListener('change', () => {
                 if (inicio.oculto.value) document.getElementById('termina_fecha').focus();
             });
 

@@ -6,6 +6,7 @@ use App\Events\AsientoActualizado;
 use App\Models\Asiento;
 use App\Models\Evento;
 use App\Models\User;
+use App\Notifications\EventoCancelado;
 use App\Services\CompraService;
 use App\Services\EventoService;
 use App\Services\ReservaService;
@@ -197,7 +198,7 @@ class ValidacionTest extends TestCase
         $this->assertDatabaseMissing('compras', ['id' => $compra->id]);
         $this->assertSame(0, Asiento::where('evento_id', $evento->id)->count());
 
-        $aviso = $cliente->fresh()->notifications()->first();
+        $aviso = $cliente->fresh()->notifications()->where('type', EventoCancelado::class)->first();
         $this->assertNotNull($aviso);
         $this->assertStringContainsString('fue cancelado', $aviso->data['mensaje']);
         $this->assertStringContainsString('devolución', $aviso->data['mensaje']);
@@ -218,7 +219,7 @@ class ValidacionTest extends TestCase
             ->assertRedirect('/admin/eventos');
 
         $this->assertDatabaseMissing('eventos', ['id' => $evento->id]);
-        $aviso = $cliente->fresh()->notifications()->first();
+        $aviso = $cliente->fresh()->notifications()->where('type', EventoCancelado::class)->first();
         $this->assertStringContainsString('liberaron', $aviso->data['mensaje']);
     }
 

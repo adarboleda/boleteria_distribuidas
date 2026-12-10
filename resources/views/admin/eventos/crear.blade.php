@@ -15,9 +15,11 @@
         }
         .previa-fondo { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(22px); }
         .previa-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-        .previa-imagen[data-estado="cargada"] .previa-texto,
-        .previa-imagen[data-estado="cargada"] .previa-vacio { display: none; }
-        .previa-imagen:not([data-estado="cargada"]) .previa-img,
+        /* Cada estado muestra solo su aviso: vacía, error o imagen cargada. */
+        .previa-texto, .previa-vacio { display: none; }
+        .previa-imagen[data-estado="vacia"] .previa-vacio,
+        .previa-imagen[data-estado="error"] .previa-texto { display: block; }
+        .previa-imagen:not([data-estado="cargada"]) .previa-img { display: none; }
         .previa-imagen:not([data-estado="cargada"]) .previa-fondo { display: none; }
         .previa-cuerpo { padding: 14px 16px 16px; }
         .previa-cuerpo b { display: block; font-family: var(--display); font-size: 24px; font-weight: 600; line-height: 1.1; color: var(--texto); overflow-wrap: anywhere; }

@@ -16,7 +16,7 @@ class StoreEventoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nombre' => ['required', 'string', 'max:120', 'regex:/^[\pL\pN\s.,:;¡!¿?\'&()\/-]+$/u'],
+            'nombre' => ['required', 'string', 'max:60', 'regex:/^[\pL\pN\s.,:;¡!¿?\'&()\/-]+$/u'],
             'recinto' => ['required', 'in:estadio_atahualpa,teatro_bolivar'],
             'imagen_url' => ['nullable', 'url:http,https', 'max:500'],
             // La fecha de inicio y la de fin no pueden quedar en el pasado.
@@ -30,7 +30,7 @@ class StoreEventoRequest extends FormRequest
     {
         return [
             'nombre.required' => 'Escribe el nombre del evento',
-            'nombre.max' => 'El nombre no puede tener más de 120 caracteres',
+            'nombre.max' => 'El nombre no puede tener más de 60 caracteres',
             'nombre.regex' => 'El nombre solo puede tener letras, números y signos de puntuación básicos',
             'recinto.required' => 'Elige un escenario',
             'recinto.in' => 'El escenario elegido no existe',

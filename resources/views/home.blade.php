@@ -91,8 +91,11 @@
             background: var(--morado);
             color: #fff;
             font-family: var(--display);
-            font-size: 30px;
+            font-size: 24px;
             font-weight: 600;
+            line-height: 1.1;
+            padding: 16px;
+            text-align: center;
         }
         .boleto-cuerpo {
             display: flex;
@@ -126,6 +129,13 @@
         }
         .fecha span { font-size: 13px; font-weight: 600; opacity: .9; }
         .info { flex: 1 1 auto; min-width: 0; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+        /* Títulos de máximo dos líneas; lo que sobre se corta con puntos suspensivos. */
+        .recortar {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
         /* El título reserva el alto de dos líneas; el lugar y la hora quedan centrados debajo. */
         .info h3 {
             font-family: var(--display);
@@ -262,7 +272,7 @@
                     @if($evento->imagen_url)
                         <div class="boleto-imagen" style="background-image:url('{{ $evento->imagen_url }}')" role="img" aria-label="{{ $evento->nombre }}"></div>
                     @else
-                        <div class="boleto-imagen sin">{{ $evento->nombre }}</div>
+                        <div class="boleto-imagen sin"><span class="recortar">{{ $evento->nombre }}</span></div>
                     @endif
 
                     <div class="boleto-cuerpo">
@@ -271,7 +281,7 @@
                             <span>{{ $meses[$evento->inicia_en->month - 1] }} {{ $evento->inicia_en->format('Y') }}</span>
                         </div>
                         <div class="info">
-                            <h3>{{ $evento->nombre }}</h3>
+                            <h3 title="{{ $evento->nombre }}"><span class="recortar">{{ $evento->nombre }}</span></h3>
                             <div class="meta">
                                 <p>{{ $evento->configRecinto()['nombre'] }}</p>
                                 <p>{{ $evento->inicia_en->format('H:i') }} h</p>

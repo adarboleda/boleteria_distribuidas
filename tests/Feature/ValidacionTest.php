@@ -115,6 +115,52 @@ class ValidacionTest extends TestCase
             ->assertSessionHasErrors('imagen_url');
     }
 
+    public function test_el_admin_edita_un_evento_y_no_cambia_el_escenario(): void
+    {
+        $evento = Evento::create([
+            'nombre' => 'Original', 'recinto' => 'teatro_bolivar',
+            'inicia_en' => now()->addDays(10), 'termina_en' => now()->addDays(10)->addHours(2), 'publicado' => false,
+        ]);
+
+        $admin = $this->admin();
+        $this->actingAs($admin)->get('/admin/eventos/' . $evento->id . '/editar')->assertOk();
+
+        $this->actingAs($admin)
+            ->put('/admin/eventos/' . $evento->id, $this->datosEvento([
+                'nombre' => 'Editado',
+                'recinto' => 'estadio_atahualpa',
+                'inicia_en' => now()->addDays(12)->format('Y-m-d H:i:s'),
+                'termina_en' => now()->addDays(12)->addHours(3)->format('Y-m-d H:i:s'),
+            ]))
+            ->assertRedirect('/admin/eventos');
+
+        $evento->refresh();
+        $this->assertSame('Editado', $evento->nombre);
+        $this->assertSame('teatro_bolivar', $evento->recinto);
+        $this->assertTrue($evento->publicado);
+    }
+
+    public function test_al_editar_no_se_permite_cruzar_otro_evento(): void
+    {
+        $otro = Evento::create([
+            'nombre' => 'Otro', 'recinto' => 'teatro_bolivar',
+            'inicia_en' => now()->addDays(20), 'termina_en' => now()->addDays(20)->addHours(2), 'publicado' => true,
+        ]);
+        $evento = Evento::create([
+            'nombre' => 'Editable', 'recinto' => 'teatro_bolivar',
+            'inicia_en' => now()->addDays(5), 'termina_en' => now()->addDays(5)->addHours(2), 'publicado' => true,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->put('/admin/eventos/' . $evento->id, $this->datosEvento([
+                'inicia_en' => $otro->inicia_en->format('Y-m-d H:i:s'),
+                'termina_en' => $otro->termina_en->format('Y-m-d H:i:s'),
+            ]))
+            ->assertSessionHasErrors();
+
+        $this->assertSame('Editable', $evento->fresh()->nombre);
+    }
+
     public function test_reservar_rechaza_ids_repetidos(): void
     {
         $evento = app(EventoService::class)->crear([

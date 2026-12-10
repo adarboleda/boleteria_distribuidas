@@ -17,6 +17,7 @@
                     <th style="padding:12px;">Inicio</th>
                     <th style="padding:12px;">Fin</th>
                     <th style="padding:12px;">Publicado</th>
+                    <th style="padding:12px;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -27,9 +28,10 @@
                         <td style="padding:12px;">{{ $evento->inicia_en->format('d/m/Y H:i') }}</td>
                         <td style="padding:12px;">{{ $evento->termina_en->format('d/m/Y H:i') }}</td>
                         <td style="padding:12px;">{{ $evento->publicado ? 'Sí' : 'No' }}</td>
+                        <td style="padding:12px;"><a href="/admin/eventos/{{ $evento->id }}/editar" style="color:var(--morado); font-weight:600;">Editar</a></td>
                     </tr>
                 @empty
-                    <tr><td style="padding:12px;" colspan="5">Todavía no hay eventos.</td></tr>
+                    <tr><td style="padding:12px;" colspan="6">Todavía no hay eventos.</td></tr>
                 @endforelse
             </tbody>
         </table>

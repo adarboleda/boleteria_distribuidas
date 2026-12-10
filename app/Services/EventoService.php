@@ -32,6 +32,29 @@ class EventoService
         });
     }
 
+    // Actualiza nombre, fechas, imagen o publicación. El escenario no se cambia (ver el controlador).
+    public function actualizar(Evento $evento, array $datos): Evento
+    {
+        return DB::transaction(function () use ($evento, $datos) {
+            $hayChoque = Evento::queSeSolapan($evento->recinto, $datos['inicia_en'], $datos['termina_en'])
+                ->where('id', '!=', $evento->id)
+                ->first();
+
+            if ($hayChoque) {
+                throw new EventoSolapadoException(
+                    "El horario se cruza con \"{$hayChoque->nombre}\" "
+                    . "({$hayChoque->inicia_en->format('d/m/Y H:i')} - {$hayChoque->termina_en->format('d/m/Y H:i')})"
+                );
+            }
+
+            $evento->update($datos);
+
+            Log::info('evento.actualizado', ['evento_id' => $evento->id]);
+
+            return $evento;
+        });
+    }
+
     // Recorre localidades y bloques de config/recintos.php y crea un asiento por cada lugar.
     private function generarAsientos(Evento $evento): void
     {

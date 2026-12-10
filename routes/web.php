@@ -36,4 +36,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/eventos', [AdminEventoController::class, 'index']);
     Route::get('/eventos/crear', [AdminEventoController::class, 'crear']);
     Route::post('/eventos', [AdminEventoController::class, 'guardar']);
+    Route::get('/eventos/{evento}/editar', [AdminEventoController::class, 'editar']);
+    Route::put('/eventos/{evento}', [AdminEventoController::class, 'actualizar']);
 });

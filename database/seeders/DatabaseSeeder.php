@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
             [
                 'nombre' => 'Obra de teatro: Hamlet',
                 'recinto' => 'teatro_bolivar',
-                'imagen_url' => 'https://picsum.photos/seed/hamlet/800/450',
+                'imagen_url' => 'https://i.imgur.com/9y0qsfI.jpeg',
                 'inicia_en' => '2027-01-20 19:00:00',
                 'termina_en' => '2027-01-20 21:00:00',
             ],

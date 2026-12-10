@@ -182,11 +182,19 @@
             });
 
             // Al cambiar el inicio se recalcula el fin; al elegir la hora del inicio, el cursor pasa al fin.
-            inicio.oculto.addEventListener('change', fin.actualizar);
+            inicio.oculto.addEventListener('change', () => {
+                // Si el fin aún no tiene fecha, toma la del inicio.
+                const fechaFin = document.getElementById('termina_fecha');
+                if (!fechaFin.value && inicio.oculto.value) fechaFin.value = inicio.oculto.value.slice(0, 10);
+                fin.actualizar();
+            });
             document.getElementById('inicia_hora').addEventListener('change', () => {
                 if (inicio.oculto.value) document.getElementById('termina_fecha').focus();
             });
 
+            // Por defecto el evento empieza hoy: así la lista de horas arranca en la hora actual.
+            const inicioFecha = document.getElementById('inicia_fecha');
+            if (!inicioFecha.value) inicioFecha.value = hoy;
             inicio.actualizar();
             fin.actualizar();
         })();

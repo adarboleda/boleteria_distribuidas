@@ -182,7 +182,11 @@
             }
 
             // Inicio: no antes de este momento.
-            const inicio = campoFechaHora('inicia', () => ({ fecha: hoy, h: ahora.getHours(), m: ahora.getMinutes() }));
+            // El mínimo se calcula con la hora actual en cada revisión, no solo al cargar la página.
+            const inicio = campoFechaHora('inicia', () => {
+                const ya = new Date();
+                return { fecha: `${ya.getFullYear()}-${pad(ya.getMonth() + 1)}-${pad(ya.getDate())}`, h: ya.getHours(), m: ya.getMinutes() };
+            });
 
             // Fin: al menos un minuto después del inicio.
             const fin = campoFechaHora('termina', () => {
@@ -212,6 +216,8 @@
             if (!inicioFecha.value) inicioFecha.value = hoy;
             inicio.actualizar();
             fin.actualizar();
+            // Cada 30 segundos se quitan de las listas las horas que ya pasaron.
+            setInterval(() => { inicio.actualizar(); fin.actualizar(); }, 30000);
         })();
 
         // Vista previa: la imagen, el nombre, el lugar y la fecha se actualizan mientras se escribe.

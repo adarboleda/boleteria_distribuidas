@@ -40,8 +40,7 @@
             padding: 14px 24px;
             flex-wrap: wrap;
         }
-        .marca { font-family: var(--display); font-weight: 800; font-size: 28px; text-decoration: none; letter-spacing: .02em; }
-        .marca span { color: #c79be0; }
+        .marca { font-family: var(--display); font-weight: 600; font-size: 28px; text-decoration: none; letter-spacing: .02em; }
         .menu { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
         .menu a { text-decoration: none; opacity: .9; }
         .menu a:hover { opacity: 1; text-decoration: underline; }
@@ -69,7 +68,7 @@
             border: 0;
             padding: 11px 20px;
             border-radius: 6px;
-            font-weight: 700;
+            font-weight: 600;
             text-decoration: none;
             cursor: pointer;
         }
@@ -87,7 +86,7 @@
         .campo { margin-bottom: 16px; }
         .error-campo { color: var(--error); font-size: 14px; margin-top: 4px; }
 
-        h1, h2 { font-family: var(--display); font-weight: 800; line-height: 1.05; margin: 0 0 12px; }
+        h1, h2 { font-family: var(--display); font-weight: 600; line-height: 1.05; margin: 0 0 12px; }
         h1 { font-size: 44px; }
         h2 { font-size: 30px; }
 

@@ -41,14 +41,14 @@
         .busqueda input { flex: 1 1 260px; }
         .busqueda select { flex: 0 1 240px; border-left: 1px solid var(--borde); }
         .busqueda button {
-            background: var(--magenta);
+            background: var(--morado);
             color: #fff;
             border: 0;
             padding: 15px 26px;
-            font-weight: 800;
+            font-weight: 600;
             cursor: pointer;
         }
-        .busqueda button:hover { background: #b824b3; }
+        .busqueda button:hover { background: #4a2169; }
 
         .encabezado-lista {
             display: flex;
@@ -92,7 +92,7 @@
             color: #fff;
             font-family: var(--display);
             font-size: 30px;
-            font-weight: 800;
+            font-weight: 600;
         }
         .boleto-cuerpo {
             display: grid;
@@ -120,14 +120,14 @@
             font-family: var(--display);
             font-size: 40px;
             line-height: 1;
-            font-weight: 800;
+            font-weight: 600;
         }
-        .fecha span { font-size: 13px; font-weight: 700; opacity: .9; }
+        .fecha span { font-size: 13px; font-weight: 600; opacity: .9; }
         .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
         .info h3 {
             font-family: var(--display);
             font-size: 26px;
-            font-weight: 800;
+            font-weight: 600;
             line-height: 1.05;
             margin: 0;
         }
@@ -135,7 +135,7 @@
         .info .ver {
             margin-top: 10px;
             color: var(--morado);
-            font-weight: 700;
+            font-weight: 600;
             font-size: 15px;
             text-decoration: underline;
             text-decoration-thickness: 2px;

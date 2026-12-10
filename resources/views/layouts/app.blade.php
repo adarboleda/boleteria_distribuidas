@@ -7,21 +7,21 @@
     <title>@yield('titulo', 'Boletería') · Boletería en línea</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --negro: #161418;
-            --morado: #5b2a7e;
-            --morado-claro: #f3ecf8;
+            --negro: #161616;
+            --morado: #683572;
+            --morado-claro: #f5eef7;
             --papel: #ffffff;
-            --gris: #efeef1;
-            --texto: #1d1b20;
-            --texto-suave: #6b6672;
-            --borde: #d9d5de;
-            --magenta: #d62fd0;
+            --gris: #f4f4f4;
+            --texto: #484848;
+            --texto-suave: #757575;
+            --borde: #dcdcdc;
+            --magenta: #683572;
             --error: #b42318;
-            --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-            --cuerpo: 'Figtree', system-ui, sans-serif;
+            --display: 'Montserrat', system-ui, sans-serif;
+            --cuerpo: 'Montserrat', system-ui, sans-serif;
         }
 
         * { box-sizing: border-box; }
@@ -67,7 +67,7 @@
             color: #fff;
             border: 0;
             padding: 11px 20px;
-            border-radius: 6px;
+            border-radius: 10px;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;

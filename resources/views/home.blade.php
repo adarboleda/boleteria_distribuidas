@@ -5,7 +5,7 @@
 @push('cabecera')
     <style>
         .franja {
-            background: var(--negro);
+            background: #5c3870;
             color: #fff;
             margin: -24px -16px 28px;
             padding: 44px 24px 36px;
@@ -26,7 +26,7 @@
             display: flex;
             max-width: 780px;
             background: #fff;
-            border-radius: 8px;
+            border-radius: 50px;
             overflow: hidden;
             flex-wrap: wrap;
         }
@@ -48,7 +48,7 @@
             font-weight: 600;
             cursor: pointer;
         }
-        .busqueda button:hover { background: #4a2169; }
+        .busqueda button:hover { background: #4f2a57; }
 
         .encabezado-lista {
             display: flex;
@@ -69,7 +69,7 @@
         /* Boleto: imagen arriba, línea de corte punteada y cuerpo con la fecha a la izquierda. */
         .boleto {
             background: #fff;
-            border-radius: 10px;
+            border-radius: 15px;
             overflow: hidden;
             display: flex;
             flex-direction: column;

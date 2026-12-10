@@ -32,7 +32,7 @@
                             <a href="/admin/eventos/{{ $evento->id }}/editar" style="color:var(--morado); font-weight:600;">Editar</a>
                             <form method="POST" action="/admin/eventos/{{ $evento->id }}" style="display:inline; margin:0 0 0 12px;"
                                   data-nombre="{{ $evento->nombre }}"
-                                  onsubmit="return confirm('¿Eliminar «' + this.dataset.nombre + '»? Se borran el evento y sus asientos. Esta acción no se puede deshacer.')">
+                                  onsubmit="return confirm('¿Eliminar «' + this.dataset.nombre + '»? Se borran el evento, sus asientos y sus compras. Los clientes recibirán un aviso y la devolución del total pagado. Esta acción no se puede deshacer.')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" style="background:none; border:0; color:var(--error); font-weight:600; cursor:pointer; padding:0;">Eliminar</button>

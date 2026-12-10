@@ -6,7 +6,9 @@ use App\Events\AsientoActualizado;
 use App\Models\Asiento;
 use App\Models\Evento;
 use App\Models\User;
+use App\Services\CompraService;
 use App\Services\EventoService;
+use App\Services\ReservaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
@@ -176,21 +178,48 @@ class ValidacionTest extends TestCase
         $this->assertSame(0, Asiento::where('evento_id', $evento->id)->count());
     }
 
-    public function test_no_se_elimina_un_evento_con_asientos_reservados(): void
+    public function test_eliminar_evento_con_compra_devuelve_avisa_y_borra_en_cascada(): void
     {
         $evento = app(EventoService::class)->crear([
-            'nombre' => 'Con reservas', 'recinto' => 'teatro_bolivar',
+            'nombre' => 'Con compra', 'recinto' => 'teatro_bolivar',
             'inicia_en' => now()->addDays(30), 'termina_en' => now()->addDays(30)->addHours(2), 'publicado' => true,
         ]);
-        Asiento::where('evento_id', $evento->id)->firstOrFail()->update(['estado' => 'reservado']);
+        $cliente = User::factory()->create(['rol' => 'cliente']);
+        $asiento = Asiento::where('evento_id', $evento->id)->firstOrFail();
+        app(ReservaService::class)->reservar($cliente, [$asiento->id]);
+        $compra = app(CompraService::class)->confirmar($cliente, $evento);
 
         $this->actingAs($this->admin())
-            ->from('/admin/eventos')
             ->delete('/admin/eventos/' . $evento->id)
-            ->assertRedirect('/admin/eventos')
-            ->assertSessionHasErrors();
+            ->assertRedirect('/admin/eventos');
 
-        $this->assertDatabaseHas('eventos', ['id' => $evento->id]);
+        $this->assertDatabaseMissing('eventos', ['id' => $evento->id]);
+        $this->assertDatabaseMissing('compras', ['id' => $compra->id]);
+        $this->assertSame(0, Asiento::where('evento_id', $evento->id)->count());
+
+        $aviso = $cliente->fresh()->notifications()->first();
+        $this->assertNotNull($aviso);
+        $this->assertStringContainsString('fue cancelado', $aviso->data['mensaje']);
+        $this->assertStringContainsString('devolución', $aviso->data['mensaje']);
+    }
+
+    public function test_eliminar_evento_con_reserva_en_curso_avisa_y_libera(): void
+    {
+        $evento = app(EventoService::class)->crear([
+            'nombre' => 'Con reserva', 'recinto' => 'teatro_bolivar',
+            'inicia_en' => now()->addDays(30), 'termina_en' => now()->addDays(30)->addHours(2), 'publicado' => true,
+        ]);
+        $cliente = User::factory()->create(['rol' => 'cliente']);
+        $asiento = Asiento::where('evento_id', $evento->id)->firstOrFail();
+        app(ReservaService::class)->reservar($cliente, [$asiento->id]);
+
+        $this->actingAs($this->admin())
+            ->delete('/admin/eventos/' . $evento->id)
+            ->assertRedirect('/admin/eventos');
+
+        $this->assertDatabaseMissing('eventos', ['id' => $evento->id]);
+        $aviso = $cliente->fresh()->notifications()->first();
+        $this->assertStringContainsString('liberaron', $aviso->data['mensaje']);
     }
 
     public function test_reservar_rechaza_ids_repetidos(): void

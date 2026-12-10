@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Exceptions\EventoConVentasException;
 use App\Exceptions\EventoSolapadoException;
+use App\Notifications\EventoCancelado;
 use App\Models\Asiento;
 use App\Models\Evento;
 use Illuminate\Support\Facades\DB;
@@ -56,21 +56,37 @@ class EventoService
         });
     }
 
-    // Elimina el evento y sus asientos. No se permite si ya tiene reservas o compras.
+    // Elimina el evento en cascada: avisa a cada cliente con compras o reservas, registra la
+    // devolución de lo pagado y borra compras, asientos y el evento.
     public function eliminar(Evento $evento): void
     {
         DB::transaction(function () use ($evento) {
-            $tieneVentas = $evento->compras()->exists()
-                || $evento->asientos()->where('estado', '!=', 'libre')->exists();
+            $nombre = $evento->nombre;
 
-            if ($tieneVentas) {
-                throw new EventoConVentasException(
-                    'No se puede eliminar: el evento ya tiene reservas o compras. Puedes despublicarlo.'
-                );
+            foreach ($evento->compras()->with('user')->get() as $compra) {
+                $total = (float) $compra->total;
+
+                $compra->user->notify(new EventoCancelado($nombre, $total));
+
+                Log::info('evento.eliminado.devolucion', [
+                    'evento_id' => $evento->id,
+                    'compra_id' => $compra->id,
+                    'user_id' => $compra->user_id,
+                    'monto' => $total,
+                ]);
+            }
+
+            // Asientos reservados sin compra (reservas en curso): se avisa y se liberan.
+            $reservasSinCompra = $evento->asientos()->where('estado', 'reservado')->whereNull('compra_id')
+                ->whereNotNull('user_id')->with('user')->get()
+                ->unique('user_id');
+
+            foreach ($reservasSinCompra as $asiento) {
+                $asiento->user->notify(new EventoCancelado($nombre));
             }
 
             $evento->asientos()->delete();
-            $evento->delete();
+            $evento->delete(); // Las compras se borran por la clave foránea en cascada.
 
             Log::info('evento.eliminado', ['evento_id' => $evento->id]);
         });

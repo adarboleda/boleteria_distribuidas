@@ -32,7 +32,7 @@ class EventoController extends Controller
 
     public function destruir(Evento $evento, EventoService $servicio)
     {
-        // Si el evento tiene ventas, EventoConVentasException vuelve al listado con el mensaje.
+        // Elimina en cascada y avisa a los clientes afectados (ver EventoService::eliminar).
         $servicio->eliminar($evento);
 
         return redirect('/admin/eventos')->with('ok', 'Evento eliminado');

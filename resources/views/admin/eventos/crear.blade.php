@@ -124,12 +124,6 @@
                 const hora = document.getElementById(prefijo + '_hora');
                 const oculto = document.getElementById(prefijo === 'inicia' ? 'inicia_en' : 'termina_en');
 
-                hora.add(new Option('Elige la hora', ''));
-                for (let minutos = 0; minutos < 24 * 60; minutos += 15) {
-                    const valor = `${pad(Math.floor(minutos / 60))}:${pad(minutos % 60)}`;
-                    hora.add(new Option(valor, valor));
-                }
-
                 // Valor que llega por old() tras un error de validación.
                 if (oculto.value) {
                     const [dia, tiempo] = oculto.value.split('T');
@@ -147,10 +141,19 @@
                         if (fecha.value && fecha.value < limite.fecha) fecha.value = '';
                     }
 
-                    [...hora.options].forEach((o) => {
-                        o.disabled = o.value !== '' && !!(mismoDia && aMinutos(o.value) < limite.minutos);
-                    });
-                    if (hora.selectedOptions[0]?.disabled) hora.value = '';
+                    // La lista solo muestra horarios posibles: si es hoy, desde la hora actual en adelante.
+                    const actual = hora.value;
+                    const opciones = [new Option('Elige la hora', '')];
+                    for (let m = 0; m < 24 * 60; m += 15) {
+                        if (mismoDia && m < limite.minutos) continue;
+                        const valor = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+                        opciones.push(new Option(valor, valor));
+                    }
+                    hora.replaceChildren(...opciones);
+                    if (actual && (!mismoDia || aMinutos(actual) >= limite.minutos)) {
+                        if (![...hora.options].some((o) => o.value === actual)) hora.add(new Option(actual, actual));
+                        hora.value = actual;
+                    }
 
                     const nuevo = fecha.value && hora.value ? `${fecha.value}T${hora.value}` : '';
                     if (nuevo !== oculto.value) {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\EventoConVentasException;
 use App\Exceptions\EventoSolapadoException;
 use App\Models\Asiento;
 use App\Models\Evento;
@@ -52,6 +53,26 @@ class EventoService
             Log::info('evento.actualizado', ['evento_id' => $evento->id]);
 
             return $evento;
+        });
+    }
+
+    // Elimina el evento y sus asientos. No se permite si ya tiene reservas o compras.
+    public function eliminar(Evento $evento): void
+    {
+        DB::transaction(function () use ($evento) {
+            $tieneVentas = $evento->compras()->exists()
+                || $evento->asientos()->where('estado', '!=', 'libre')->exists();
+
+            if ($tieneVentas) {
+                throw new EventoConVentasException(
+                    'No se puede eliminar: el evento ya tiene reservas o compras. Puedes despublicarlo.'
+                );
+            }
+
+            $evento->asientos()->delete();
+            $evento->delete();
+
+            Log::info('evento.eliminado', ['evento_id' => $evento->id]);
         });
     }
 

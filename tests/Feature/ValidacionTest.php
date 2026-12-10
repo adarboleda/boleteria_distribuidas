@@ -161,6 +161,38 @@ class ValidacionTest extends TestCase
         $this->assertSame('Editable', $evento->fresh()->nombre);
     }
 
+    public function test_el_admin_elimina_un_evento_sin_ventas(): void
+    {
+        $evento = app(EventoService::class)->crear([
+            'nombre' => 'Sin ventas', 'recinto' => 'teatro_bolivar',
+            'inicia_en' => now()->addDays(30), 'termina_en' => now()->addDays(30)->addHours(2), 'publicado' => true,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->delete('/admin/eventos/' . $evento->id)
+            ->assertRedirect('/admin/eventos');
+
+        $this->assertDatabaseMissing('eventos', ['id' => $evento->id]);
+        $this->assertSame(0, Asiento::where('evento_id', $evento->id)->count());
+    }
+
+    public function test_no_se_elimina_un_evento_con_asientos_reservados(): void
+    {
+        $evento = app(EventoService::class)->crear([
+            'nombre' => 'Con reservas', 'recinto' => 'teatro_bolivar',
+            'inicia_en' => now()->addDays(30), 'termina_en' => now()->addDays(30)->addHours(2), 'publicado' => true,
+        ]);
+        Asiento::where('evento_id', $evento->id)->firstOrFail()->update(['estado' => 'reservado']);
+
+        $this->actingAs($this->admin())
+            ->from('/admin/eventos')
+            ->delete('/admin/eventos/' . $evento->id)
+            ->assertRedirect('/admin/eventos')
+            ->assertSessionHasErrors();
+
+        $this->assertDatabaseHas('eventos', ['id' => $evento->id]);
+    }
+
     public function test_reservar_rechaza_ids_repetidos(): void
     {
         $evento = app(EventoService::class)->crear([

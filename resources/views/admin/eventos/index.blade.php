@@ -28,7 +28,16 @@
                         <td style="padding:12px;">{{ $evento->inicia_en->format('d/m/Y H:i') }}</td>
                         <td style="padding:12px;">{{ $evento->termina_en->format('d/m/Y H:i') }}</td>
                         <td style="padding:12px;">{{ $evento->publicado ? 'Sí' : 'No' }}</td>
-                        <td style="padding:12px;"><a href="/admin/eventos/{{ $evento->id }}/editar" style="color:var(--morado); font-weight:600;">Editar</a></td>
+                        <td style="padding:12px; white-space:nowrap;">
+                            <a href="/admin/eventos/{{ $evento->id }}/editar" style="color:var(--morado); font-weight:600;">Editar</a>
+                            <form method="POST" action="/admin/eventos/{{ $evento->id }}" style="display:inline; margin:0 0 0 12px;"
+                                  data-nombre="{{ $evento->nombre }}"
+                                  onsubmit="return confirm('¿Eliminar «' + this.dataset.nombre + '»? Se borran el evento y sus asientos. Esta acción no se puede deshacer.')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" style="background:none; border:0; color:var(--error); font-weight:600; cursor:pointer; padding:0;">Eliminar</button>
+                            </form>
+                        </td>
                     </tr>
                 @empty
                     <tr><td style="padding:12px;" colspan="6">Todavía no hay eventos.</td></tr>

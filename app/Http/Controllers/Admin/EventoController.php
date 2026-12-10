@@ -30,6 +30,14 @@ class EventoController extends Controller
         return redirect('/admin/eventos')->with('ok', 'Evento creado');
     }
 
+    public function destruir(Evento $evento, EventoService $servicio)
+    {
+        // Si el evento tiene ventas, EventoConVentasException vuelve al listado con el mensaje.
+        $servicio->eliminar($evento);
+
+        return redirect('/admin/eventos')->with('ok', 'Evento eliminado');
+    }
+
     public function editar(Evento $evento)
     {
         return view('admin.eventos.editar', ['evento' => $evento, 'recintos' => config('recintos')]);

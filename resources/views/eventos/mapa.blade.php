@@ -8,6 +8,29 @@
         .cabecera-evento h1 { font-size: 38px; margin-bottom: 4px; }
         .cabecera-evento p { margin: 0; font-weight: 600; color: var(--texto-suave); }
 
+        /* Imagen del evento: banda ancha con el nombre y los datos sobre ella. */
+        .evento-banner {
+            position: relative; margin: 0 0 20px; border-radius: 15px; overflow: hidden; aspect-ratio: 16/5;
+            background: #2b2730; display: flex; align-items: flex-end;
+        }
+        .evento-banner-fondo {
+            position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(22px);
+        }
+        .evento-banner-img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+        }
+        .evento-banner-texto {
+            position: relative; z-index: 1; width: 100%; margin: 0; padding: 18px 22px;
+            background: rgba(22, 22, 22, .6); color: #fff;
+        }
+        .evento-banner-texto h1 { font-size: 36px; margin: 0 0 4px; color: #fff; }
+        .evento-banner-texto p { margin: 0; font-weight: 600; color: #e6e1ec; }
+        @media (max-width: 560px) {
+            .evento-banner { aspect-ratio: 16/9; }
+            .evento-banner-texto { padding: 14px 16px; }
+            .evento-banner-texto h1 { font-size: 26px; }
+        }
+
         .leyenda { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin: 14px 0 20px; font-size: 13px; font-weight: 700; }
         .leyenda span { display: inline-flex; align-items: center; gap: 8px; }
         .leyenda i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; }
@@ -60,6 +83,12 @@
         .totales .total { font-family: var(--display); font-weight: 800; color: var(--morado); font-size: 30px; line-height: 1; padding-top: 4px; }
         .vacio { text-align: center; color: var(--texto-suave); background: var(--gris); padding: 12px; border-radius: 6px; }
         .estado { font-size: 14px; color: var(--texto-suave); margin-top: 10px; min-height: 20px; }
+        .aviso {
+            margin: 0 auto 16px; max-width: 560px; padding: 12px 18px; border-radius: 8px;
+            background: #ffd23f; color: #3b2600; border: 2px solid #ffb703; font-weight: 700;
+            font-size: 16px; text-align: center; box-shadow: 0 6px 18px rgba(255,183,3,.35);
+        }
+        .aviso[hidden] { display: none; }
 
         @media (max-width: 860px) {
             .escena { grid-template-columns: 1fr; }
@@ -69,11 +98,24 @@
 @endpush
 
 @section('contenido')
-    <div class="cabecera-evento">
-        <h1>{{ $evento->nombre }}</h1>
-        <p>{{ $recinto['nombre'] }}, {{ $recinto['ciudad'] }}</p>
-        <p>{{ $evento->inicia_en->format('d/m/Y · H:i') }}</p>
-    </div>
+    @if($evento->imagen_url)
+        <figure class="evento-banner">
+            {{-- Fondo: la misma imagen, ampliada y desenfocada, para llenar el espacio sobrante. --}}
+            <div class="evento-banner-fondo" style="background-image:url('{{ $evento->imagen_url }}')" aria-hidden="true"></div>
+            {{-- Imagen completa, sin recortar. --}}
+            <img class="evento-banner-img" src="{{ $evento->imagen_url }}" alt="Imagen del evento {{ $evento->nombre }}">
+            <figcaption class="evento-banner-texto">
+                <h1>{{ $evento->nombre }}</h1>
+                <p>{{ $recinto['nombre'] }}, {{ $recinto['ciudad'] }} · {{ $evento->inicia_en->format('d/m/Y · H:i') }}</p>
+            </figcaption>
+        </figure>
+    @else
+        <div class="cabecera-evento">
+            <h1>{{ $evento->nombre }}</h1>
+            <p>{{ $recinto['nombre'] }}, {{ $recinto['ciudad'] }}</p>
+            <p>{{ $evento->inicia_en->format('d/m/Y · H:i') }}</p>
+        </div>
+    @endif
 
     <div class="leyenda" aria-label="Leyenda">
         <span><i style="background:var(--magenta)"></i>Tu asiento</span>
@@ -124,6 +166,7 @@
                         <button type="button" class="boton secundario" id="volver">Volver al mapa</button>
                         <h2 id="bloque-titulo"></h2>
                     </div>
+                    <div class="aviso" id="aviso-bloque" role="alert" hidden></div>
                     <div class="filas" id="filas"></div>
                 </div>
             </div>
@@ -169,8 +212,12 @@
             return Object.values(asientos).filter((a) => a.mio);
         }
 
+        // Dentro de la vista de un bloque el aviso aparece sobre los asientos; si no, en el panel del pedido.
         function mostrarError(texto) {
-            mensaje.textContent = texto;
+            const aviso = document.getElementById('aviso-bloque');
+            aviso.textContent = texto;
+            aviso.hidden = !texto;
+            mensaje.textContent = vista ? '' : texto;
         }
 
         // ---- Mapa general: hover muestra nombre y precio, clic abre los asientos del bloque ----
@@ -273,9 +320,20 @@
                 body: JSON.stringify({ ids }),
             });
 
+            if (respuesta.status === 401) {
+                window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+                return;
+            }
+
             if (!respuesta.ok) {
                 const datos = await respuesta.json().catch(() => ({}));
-                mostrarError(datos.error || 'No se pudo reservar el asiento');
+                if (respuesta.status === 419) {
+                    mostrarError('Tu sesión caducó. Recarga la página e inténtalo de nuevo.');
+                } else if (respuesta.status === 429) {
+                    mostrarError('Hiciste demasiadas reservas seguidas. Espera un minuto e inténtalo de nuevo.');
+                } else {
+                    mostrarError(datos.error || 'Ese asiento ya no está disponible. Elige otro.');
+                }
                 return;
             }
 

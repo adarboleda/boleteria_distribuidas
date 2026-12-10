@@ -29,4 +29,27 @@ class EventoController extends Controller
 
         return redirect('/admin/eventos')->with('ok', 'Evento creado');
     }
+
+    public function destruir(Evento $evento, EventoService $servicio)
+    {
+        // Elimina en cascada y avisa a los clientes afectados (ver EventoService::eliminar).
+        $servicio->eliminar($evento);
+
+        return redirect('/admin/eventos')->with('ok', 'Evento eliminado');
+    }
+
+    public function editar(Evento $evento)
+    {
+        return view('admin.eventos.editar', ['evento' => $evento, 'recintos' => config('recintos')]);
+    }
+
+    public function actualizar(StoreEventoRequest $request, Evento $evento, EventoService $servicio)
+    {
+        // El escenario no cambia después de crear el evento: los asientos ya están generados.
+        $datos = $request->safe()->except('recinto') + ['publicado' => $request->boolean('publicado')];
+
+        $servicio->actualizar($evento, $datos);
+
+        return redirect('/admin/eventos')->with('ok', 'Evento actualizado');
+    }
 }

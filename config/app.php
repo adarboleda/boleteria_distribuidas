@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Hora de Ecuador: las fechas que escribe el administrador se interpretan en esta zona.
+    'timezone' => 'America/Guayaquil',
 
     /*
     |--------------------------------------------------------------------------

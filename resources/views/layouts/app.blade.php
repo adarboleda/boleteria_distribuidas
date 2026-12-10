@@ -7,21 +7,21 @@
     <title>@yield('titulo', 'Boletería') · Boletería en línea</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --negro: #161418;
-            --morado: #5b2a7e;
-            --morado-claro: #f3ecf8;
+            --negro: #161616;
+            --morado: #683572;
+            --morado-claro: #f5eef7;
             --papel: #ffffff;
-            --gris: #efeef1;
-            --texto: #1d1b20;
-            --texto-suave: #6b6672;
-            --borde: #d9d5de;
-            --magenta: #d62fd0;
+            --gris: #f4f4f4;
+            --texto: #484848;
+            --texto-suave: #757575;
+            --borde: #dcdcdc;
+            --magenta: #683572;
             --error: #b42318;
-            --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-            --cuerpo: 'Figtree', system-ui, sans-serif;
+            --display: 'Montserrat', system-ui, sans-serif;
+            --cuerpo: 'Montserrat', system-ui, sans-serif;
         }
 
         * { box-sizing: border-box; }
@@ -40,8 +40,7 @@
             padding: 14px 24px;
             flex-wrap: wrap;
         }
-        .marca { font-family: var(--display); font-weight: 800; font-size: 28px; text-decoration: none; letter-spacing: .02em; }
-        .marca span { color: #c79be0; }
+        .marca { font-family: var(--display); font-weight: 600; font-size: 28px; text-decoration: none; letter-spacing: .02em; }
         .menu { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
         .menu a { text-decoration: none; opacity: .9; }
         .menu a:hover { opacity: 1; text-decoration: underline; }
@@ -68,8 +67,8 @@
             color: #fff;
             border: 0;
             padding: 11px 20px;
-            border-radius: 6px;
-            font-weight: 700;
+            border-radius: 10px;
+            font-weight: 600;
             text-decoration: none;
             cursor: pointer;
         }
@@ -87,9 +86,18 @@
         .campo { margin-bottom: 16px; }
         .error-campo { color: var(--error); font-size: 14px; margin-top: 4px; }
 
-        h1, h2 { font-family: var(--display); font-weight: 800; line-height: 1.05; margin: 0 0 12px; }
+        h1, h2 { font-family: var(--display); font-weight: 600; line-height: 1.05; margin: 0 0 12px; }
         h1 { font-size: 44px; }
         h2 { font-size: 30px; }
+
+        @media (max-width: 640px) {
+            .barra { padding: 12px 16px; gap: 10px; }
+            .marca { font-size: 24px; }
+            .menu { gap: 8px 16px; font-size: 14px; }
+            .contenedor { padding: 20px 16px; }
+            h1 { font-size: 36px; }
+            h2 { font-size: 26px; }
+        }
 
         @media (prefers-reduced-motion: reduce) {
             * { transition: none !important; animation: none !important; }

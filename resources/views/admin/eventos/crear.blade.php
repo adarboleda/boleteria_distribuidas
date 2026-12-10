@@ -46,3 +46,33 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        // No se pueden elegir fechas anteriores a este momento (hora local del navegador).
+        (() => {
+            const pad = (n) => String(n).padStart(2, '0');
+            const ahora = new Date();
+            const minimo = `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}T${pad(ahora.getHours())}:${pad(ahora.getMinutes())}`;
+            const inicio = document.getElementById('inicia_en');
+            const fin = document.getElementById('termina_en');
+
+            inicio.min = minimo;
+            fin.min = minimo;
+            // El fin no puede ser anterior al inicio elegido.
+            // Tras elegir el inicio, el cursor pasa al fin. Se espera a que se cierre el calendario del inicio.
+            const saltarAlFin = () => {
+                fin.focus();
+                try { fin.showPicker?.(); } catch (e) { /* el navegador puede impedir abrirlo sin clic */ }
+            };
+            inicio.addEventListener('change', () => {
+                if (!inicio.value) return;
+                fin.min = inicio.value > minimo ? inicio.value : minimo;
+                setTimeout(saltarAlFin, 150);
+            });
+            inicio.addEventListener('blur', () => {
+                if (inicio.value && document.activeElement !== fin) saltarAlFin();
+            });
+        })();
+    </script>
+@endpush

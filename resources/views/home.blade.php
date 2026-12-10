@@ -11,41 +11,44 @@
             padding: 44px 24px 36px;
         }
         .franja h1 {
-            font-size: clamp(44px, 7vw, 76px);
-            margin: 0 0 6px;
-            letter-spacing: -.01em;
+            font-size: clamp(48px, 7vw, 84px);
+            margin: 0 0 10px;
+            letter-spacing: -.005em;
         }
         .franja p {
-            margin: 0 0 22px;
+            margin: 0 0 26px;
             color: #cfc8d8;
             font-size: 17px;
             max-width: 560px;
         }
+        /* Una sola barra continua: campo, escenario y botón comparten borde. */
         .busqueda {
             display: flex;
-            gap: 10px;
+            max-width: 780px;
+            background: #fff;
+            border-radius: 50px;
+            overflow: hidden;
             flex-wrap: wrap;
-            max-width: 760px;
         }
         .busqueda input,
         .busqueda select {
             border: 0;
-            background: #fff;
+            background: transparent;
             color: var(--texto);
-            padding: 13px 14px;
-            border-radius: 6px;
+            padding: 15px 16px;
+            border-radius: 0;
         }
         .busqueda input { flex: 1 1 260px; }
-        .busqueda select { flex: 0 1 260px; }
+        .busqueda select { flex: 0 1 240px; border-left: 1px solid var(--borde); }
         .busqueda button {
-            background: #c79be0;
-            color: var(--negro);
+            background: var(--morado);
+            color: #fff;
             border: 0;
-            padding: 13px 20px;
-            border-radius: 6px;
-            font-weight: 800;
+            padding: 15px 26px;
+            font-weight: 600;
             cursor: pointer;
         }
+        .busqueda button:hover { background: #4f2a57; }
 
         .encabezado-lista {
             display: flex;
@@ -66,19 +69,17 @@
         /* Boleto: imagen arriba, línea de corte punteada y cuerpo con la fecha a la izquierda. */
         .boleto {
             background: #fff;
-            border-radius: 10px;
+            border-radius: 15px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             text-decoration: none;
             color: inherit;
-            box-shadow: 0 1px 0 rgba(0,0,0,.04);
-            transition: transform .18s ease, box-shadow .18s ease;
+            outline: 1px solid var(--borde);
+            outline-offset: -1px;
         }
-        .boleto:hover, .boleto:focus-visible {
-            transform: translateY(-3px);
-            box-shadow: 0 14px 28px rgba(22,20,24,.14);
-        }
+        /* Al pasar, solo cambia el borde: sin elevar la tarjeta. */
+        .boleto:hover, .boleto:focus-visible { outline-color: var(--morado); }
         .boleto-imagen {
             aspect-ratio: 16/8;
             background: #2a2730 center / cover no-repeat;
@@ -90,12 +91,16 @@
             background: var(--morado);
             color: #fff;
             font-family: var(--display);
-            font-size: 30px;
-            font-weight: 800;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.1;
+            padding: 16px;
+            text-align: center;
         }
         .boleto-cuerpo {
-            display: grid;
-            grid-template-columns: 74px 1fr;
+            display: flex;
+            align-items: stretch;
+            flex: 1 0 auto;
             position: relative;
         }
         .boleto-cuerpo::before {
@@ -110,6 +115,7 @@
             background: var(--morado);
             color: #fff;
             text-align: center;
+            flex: 0 0 74px;
             padding: 14px 6px;
             display: flex;
             flex-direction: column;
@@ -119,24 +125,80 @@
             font-family: var(--display);
             font-size: 40px;
             line-height: 1;
-            font-weight: 800;
+            font-weight: 600;
         }
-        .fecha span { font-size: 13px; font-weight: 700; opacity: .9; }
-        .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+        .fecha span { font-size: 13px; font-weight: 600; opacity: .9; }
+        .info { flex: 1 1 auto; min-width: 0; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+        /* Títulos de máximo dos líneas; lo que sobre se corta con puntos suspensivos. */
+        .recortar {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        /* El título reserva el alto de dos líneas; el lugar y la hora quedan centrados debajo. */
         .info h3 {
             font-family: var(--display);
             font-size: 26px;
-            font-weight: 800;
+            font-weight: 600;
             line-height: 1.05;
+            min-height: 2.1em;
             margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .info .meta {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
         }
         .info p { margin: 0; color: var(--texto-suave); font-size: 15px; }
         .info .ver {
-            margin-top: 10px;
+            margin-top: auto;
+            padding-top: 10px;
             color: var(--morado);
-            font-weight: 700;
+            font-weight: 600;
             font-size: 15px;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 3px;
         }
+
+        /* Carrusel de destacados: se desliza con el dedo o la rueda; sin JavaScript. */
+        .destacados {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            margin: 0 0 32px;
+            padding-bottom: 8px;
+        }
+        .destacado {
+            flex: 0 0 min(88%, 760px);
+            aspect-ratio: 16/7;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            scroll-snap-align: start;
+            background: #2b2730 center / cover no-repeat;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: flex-end;
+        }
+        .destacado-texto {
+            width: 100%;
+            padding: 18px 22px;
+            background: rgba(22, 22, 22, .6);
+            display: grid;
+            gap: 4px;
+        }
+        .destacado-texto b { font-size: 24px; font-weight: 600; line-height: 1.2; }
+        .destacado-texto span { font-size: 14px; opacity: .9; }
 
         .vacio {
             background: #fff;
@@ -147,11 +209,18 @@
         }
 
         @media (max-width: 560px) {
-            .franja { margin: -24px -16px 22px; padding: 32px 18px 28px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .boleto { transition: none; }
-            .boleto:hover, .boleto:focus-visible { transform: none; }
+            .franja { margin: -20px -16px 22px; padding: 28px 18px 24px; }
+            .franja h1 { font-size: 44px; }
+            .franja p { font-size: 16px; margin-bottom: 20px; }
+            /* En celular la búsqueda se apila: campo, escenario y botón a todo el ancho. */
+            .busqueda { flex-direction: column; border-radius: 14px; }
+            .busqueda input,
+            .busqueda select { flex: none; width: 100%; border-left: 0; border-top: 1px solid var(--borde); }
+            .busqueda input { border-top: 0; }
+            .busqueda button { width: 100%; padding: 15px; border-radius: 0 0 14px 14px; }
+            .boletos { grid-template-columns: 1fr; }
+            .destacado { flex-basis: 90%; }
+            .destacado-texto b { font-size: 20px; }
         }
     </style>
 @endpush
@@ -173,6 +242,21 @@
         </form>
     </section>
 
+    @if($eventos->isNotEmpty())
+        @php($meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'])
+        <section class="destacados" aria-label="Eventos destacados">
+            @foreach($eventos->take(5) as $destacado)
+                <a class="destacado" href="/eventos/{{ $destacado->id }}"
+                   style="background-image:url('{{ $destacado->imagen_url }}')">
+                    <span class="destacado-texto">
+                        <b>{{ $destacado->nombre }}</b>
+                        <span>{{ $destacado->configRecinto()['nombre'] }} · {{ $destacado->inicia_en->format('d') }} {{ $meses[$destacado->inicia_en->month - 1] }} {{ $destacado->inicia_en->format('Y') }}</span>
+                    </span>
+                </a>
+            @endforeach
+        </section>
+    @endif
+
     <div class="encabezado-lista">
         <h2 style="margin:0;">Próximos eventos</h2>
         <p>{{ $eventos->count() }} {{ $eventos->count() === 1 ? 'evento' : 'eventos' }}</p>
@@ -188,7 +272,7 @@
                     @if($evento->imagen_url)
                         <div class="boleto-imagen" style="background-image:url('{{ $evento->imagen_url }}')" role="img" aria-label="{{ $evento->nombre }}"></div>
                     @else
-                        <div class="boleto-imagen sin">{{ $evento->nombre }}</div>
+                        <div class="boleto-imagen sin"><span class="recortar">{{ $evento->nombre }}</span></div>
                     @endif
 
                     <div class="boleto-cuerpo">
@@ -197,9 +281,11 @@
                             <span>{{ $meses[$evento->inicia_en->month - 1] }} {{ $evento->inicia_en->format('Y') }}</span>
                         </div>
                         <div class="info">
-                            <h3>{{ $evento->nombre }}</h3>
-                            <p>{{ $evento->configRecinto()['nombre'] }}</p>
-                            <p>{{ $evento->inicia_en->format('H:i') }} h</p>
+                            <h3 title="{{ $evento->nombre }}"><span class="recortar">{{ $evento->nombre }}</span></h3>
+                            <div class="meta">
+                                <p>{{ $evento->configRecinto()['nombre'] }}</p>
+                                <p>{{ $evento->inicia_en->format('H:i') }} h</p>
+                            </div>
                             <span class="ver">Ver asientos</span>
                         </div>
                     </div>
@@ -208,3 +294,41 @@
         </div>
     @endif
 @endsection
+
+@push('scripts')
+    <script>
+        // Carrusel de destacados: cambia de evento cada 4 segundos. Se pausa al pasar el mouse o
+        // al enfocar una tarjeta, y no se mueve si el sistema pide reducir el movimiento.
+        (() => {
+            const carrusel = document.querySelector('.destacados');
+            if (!carrusel || carrusel.children.length < 2) return;
+
+            const tarjetas = [...carrusel.children];
+            const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let indice = 0;
+            let pausado = false;
+
+            const irA = (n) => {
+                indice = n;
+                carrusel.scrollTo({ left: tarjetas[n].offsetLeft - carrusel.offsetLeft, behavior: reducirMovimiento ? 'auto' : 'smooth' });
+            };
+
+            setInterval(() => {
+                if (!pausado) irA((indice + 1) % tarjetas.length);
+            }, 4000);
+
+            // Si la persona desliza a mano, el siguiente cambio sale de la tarjeta visible.
+            carrusel.addEventListener('scroll', () => {
+                const cercana = tarjetas.reduce((mejor, t, i) =>
+                    Math.abs(t.offsetLeft - carrusel.offsetLeft - carrusel.scrollLeft) <
+                    Math.abs(tarjetas[mejor].offsetLeft - carrusel.offsetLeft - carrusel.scrollLeft) ? i : mejor, 0);
+                indice = cercana;
+            }, { passive: true });
+
+            carrusel.addEventListener('mouseenter', () => pausado = true);
+            carrusel.addEventListener('mouseleave', () => pausado = false);
+            carrusel.addEventListener('focusin', () => pausado = true);
+            carrusel.addEventListener('focusout', () => pausado = false);
+        })();
+    </script>
+@endpush

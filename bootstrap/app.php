@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\IdentificarPeticion;
+use App\Http\Middleware\SanitizarEntrada;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Cada petición web lleva un identificador de trazabilidad.
-        $middleware->web(append: [IdentificarPeticion::class]);
+        $middleware->web(append: [IdentificarPeticion::class, SanitizarEntrada::class]);
 
         $middleware->alias([
             'admin' => EnsureAdmin::class,

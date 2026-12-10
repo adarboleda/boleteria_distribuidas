@@ -8,6 +8,20 @@
         .cabecera-evento h1 { font-size: 38px; margin-bottom: 4px; }
         .cabecera-evento p { margin: 0; font-weight: 600; color: var(--texto-suave); }
 
+        /* Imagen del evento: banda ancha con el nombre y los datos sobre ella. */
+        .evento-banner {
+            margin: 0 0 20px; border-radius: 15px; overflow: hidden; aspect-ratio: 16/5;
+            background: #2b2730 center / cover no-repeat; display: flex; align-items: flex-end;
+        }
+        .evento-banner-texto { width: 100%; margin: 0; padding: 18px 22px; background: rgba(22, 22, 22, .6); color: #fff; }
+        .evento-banner-texto h1 { font-size: 36px; margin: 0 0 4px; color: #fff; }
+        .evento-banner-texto p { margin: 0; font-weight: 600; color: #e6e1ec; }
+        @media (max-width: 560px) {
+            .evento-banner { aspect-ratio: 16/9; }
+            .evento-banner-texto { padding: 14px 16px; }
+            .evento-banner-texto h1 { font-size: 26px; }
+        }
+
         .leyenda { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin: 14px 0 20px; font-size: 13px; font-weight: 700; }
         .leyenda span { display: inline-flex; align-items: center; gap: 8px; }
         .leyenda i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; }
@@ -75,11 +89,21 @@
 @endpush
 
 @section('contenido')
-    <div class="cabecera-evento">
-        <h1>{{ $evento->nombre }}</h1>
-        <p>{{ $recinto['nombre'] }}, {{ $recinto['ciudad'] }}</p>
-        <p>{{ $evento->inicia_en->format('d/m/Y · H:i') }}</p>
-    </div>
+    @if($evento->imagen_url)
+        <figure class="evento-banner" role="img" aria-label="Imagen del evento {{ $evento->nombre }}"
+                style="background-image:url('{{ $evento->imagen_url }}')">
+            <figcaption class="evento-banner-texto">
+                <h1>{{ $evento->nombre }}</h1>
+                <p>{{ $recinto['nombre'] }}, {{ $recinto['ciudad'] }} · {{ $evento->inicia_en->format('d/m/Y · H:i') }}</p>
+            </figcaption>
+        </figure>
+    @else
+        <div class="cabecera-evento">
+            <h1>{{ $evento->nombre }}</h1>
+            <p>{{ $recinto['nombre'] }}, {{ $recinto['ciudad'] }}</p>
+            <p>{{ $evento->inicia_en->format('d/m/Y · H:i') }}</p>
+        </div>
+    @endif
 
     <div class="leyenda" aria-label="Leyenda">
         <span><i style="background:var(--magenta)"></i>Tu asiento</span>

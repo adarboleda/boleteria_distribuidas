@@ -185,6 +185,8 @@
             // El mínimo se calcula con la hora actual en cada revisión, no solo al cargar la página.
             const inicio = campoFechaHora('inicia', () => {
                 const ya = new Date();
+                // Si ya pasaron segundos del minuto actual, ese minuto ya es pasado: el inicio más temprano es el siguiente.
+                if (ya.getSeconds() > 0 || ya.getMilliseconds() > 0) ya.setMinutes(ya.getMinutes() + 1);
                 return { fecha: `${ya.getFullYear()}-${pad(ya.getMonth() + 1)}-${pad(ya.getDate())}`, h: ya.getHours(), m: ya.getMinutes() };
             });
 

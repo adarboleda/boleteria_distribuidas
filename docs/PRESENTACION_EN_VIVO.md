@@ -66,13 +66,27 @@ docker compose restart app
 4. Reserva un asiento en uno y comprueba que en el otro aparece como no disponible **sin recargar**.
 5. Espera a que venza la reserva y comprueba que vuelve a aparecer libre en los dos.
 
-Si el mapa no se actualiza sin recargar, abre la consola del navegador (F12) y busca errores de WebSocket. Revisa que `REVERB_PUBLIC_HOST` no tenga `https://` ni barra al final.
+### Si el mapa no se actualiza sin recargar
+
+1. **Revisa el host:** `REVERB_PUBLIC_HOST` debe ser la dirección del **8080** (no la del 8000), sin `https://` ni barra final.
+2. **Revisa el puerto y el esquema:** `REVERB_PUBLIC_PORT=443` y `REVERB_PUBLIC_SCHEME=https`.
+3. **Reinicia la aplicación** después de cambiar el `.env`: `docker compose restart app`.
+4. **Revisa la consola del navegador** (F12) y busca errores de WebSocket.
+5. **Comprueba el puerto 8080:** debe estar en **Public** en el panel Ports. Una respuesta 404 en la raíz de su dirección es normal, porque Reverb solo responde a conexiones WebSocket.
+
+## Cambia las direcciones cada vez que recreas el túnel
+
+Las direcciones de Dev Tunnels cambian cuando cierras el túnel y lo vuelves a abrir. Si eso pasa:
+
+- Actualiza `APP_URL`, `REVERB_PUBLIC_HOST` con las nuevas direcciones.
+- Reinicia la aplicación con `docker compose restart app`.
+- Avisa a los estudiantes del enlace nuevo del 8000.
 
 ## Durante la presentación
 
 - Los asientos se reservan por 20 segundos (si así lo dejaste). Cuenta con que alguien pierda la reserva; eso también muestra que el sistema funciona.
 - Cada persona puede tener máximo 6 asientos por evento.
-- Si el túnel se cae, vuelve al Paso 3: los puertos se pueden reactivar sin reiniciar Docker.
+- Si el túnel se cae, vuelve al Paso 3 y revisa si las direcciones cambiaron (ver "Cambia las direcciones" más abajo). Docker no necesita reiniciarse.
 
 ## Después de la presentación
 

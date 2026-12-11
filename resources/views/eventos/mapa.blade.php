@@ -417,13 +417,14 @@
         }
 
         // ---- Tiempo real: Echo escucha los cambios de asientos de este evento ----
+        const reverbPublico = @json(config('boleteria.reverb_publico'));
         const echo = new Echo({
             broadcaster: 'reverb',
             key: '{{ config('broadcasting.connections.reverb.key') }}',
-            wsHost: window.location.hostname,
-            wsPort: 8080,
-            forceTLS: false,
-            enabledTransports: ['ws'],
+            wsHost: reverbPublico.host || window.location.hostname,
+            wsPort: reverbPublico.port,
+            forceTLS: reverbPublico.tls,
+            enabledTransports: reverbPublico.tls ? ['ws', 'wss'] : ['ws'],
         });
 
         echo.channel('evento.' + EVENTO_ID).listen('AsientoActualizado', (e) => {

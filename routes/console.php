@@ -12,4 +12,5 @@ Artisan::command('reservas:liberar', function (ReservaService $servicio) {
 })->purpose('Libera las reservas temporales vencidas');
 
 // withoutOverlapping: si una corrida tarda más de 10 s, no se lanza otra encima.
-Schedule::command('reservas:liberar')->everyTenSeconds()->withoutOverlapping();
+// El bloqueo expira a los 1 minuto, para que un bloqueo viejo no impida liberar asientos durante horas.
+Schedule::command('reservas:liberar')->everyTenSeconds()->withoutOverlapping(1);

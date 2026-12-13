@@ -8,12 +8,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Compra extends Model
 {
-    protected $fillable = ['user_id', 'evento_id', 'subtotal', 'iva', 'total', 'estado'];
+    protected $fillable = ['user_id', 'evento_id', 'subtotal', 'descuento', 'iva', 'total', 'estado'];
 
     protected function casts(): array
     {
         return [
             'subtotal' => 'decimal:2',
+            'descuento' => 'decimal:2',
             'iva' => 'decimal:2',
             'total' => 'decimal:2',
         ];

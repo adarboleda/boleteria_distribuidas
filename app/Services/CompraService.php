@@ -11,13 +11,15 @@ use App\Models\Evento;
 use App\Models\User;
 use App\Notifications\CompraRealizada;
 use App\Repositories\AsientoRepository;
+use App\Services\Precios\EstrategiaPrecio;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class CompraService
 {
-    public function __construct(private AsientoRepository $asientos)
+    // La estrategia de precio llega por inyección: el servicio no decide qué descuento aplica.
+    public function __construct(private AsientoRepository $asientos, private EstrategiaPrecio $precios)
     {
     }
 
@@ -32,14 +34,17 @@ class CompraService
             }
 
             $subtotal = (float) $reservados->sum('precio');
-            $iva = round($subtotal * config('boleteria.iva'), 2);
+            $descuento = min($subtotal, $this->precios->descuento($subtotal, $reservados->count()));
+            $base = $subtotal - $descuento;
+            $iva = round($base * config('boleteria.iva'), 2);
 
             $compra = Compra::create([
                 'user_id' => $usuario->id,
                 'evento_id' => $evento->id,
                 'subtotal' => $subtotal,
+                'descuento' => $descuento,
                 'iva' => $iva,
-                'total' => $subtotal + $iva,
+                'total' => $base + $iva,
                 'estado' => 'confirmada',
             ]);
 
@@ -56,7 +61,12 @@ class CompraService
             // Notificación local dentro de la cuenta (no se envía correo).
             $usuario->notify(new CompraRealizada($compra, $evento));
 
-            Log::info('compra.confirmada', ['compra_id' => $compra->id, 'total' => $compra->total]);
+            Log::info('compra.confirmada', [
+                'compra_id' => $compra->id,
+                'total' => $compra->total,
+                'descuento' => $descuento,
+                'estrategia' => $this->precios->nombre(),
+            ]);
 
             return $compra;
         });

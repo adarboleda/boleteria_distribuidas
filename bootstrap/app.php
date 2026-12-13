@@ -17,6 +17,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Detrás del túnel de Dev Tunnels, el dominio público llega en X-Forwarded-Host.
+        // Confiar en ese encabezado hace que las redirecciones usen el dominio del túnel y no localhost.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         // Cada petición web y de API lleva un identificador de trazabilidad.
         $middleware->web(append: [IdentificarPeticion::class, SanitizarEntrada::class]);
         $middleware->api(append: [IdentificarPeticion::class]);

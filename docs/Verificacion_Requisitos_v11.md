@@ -58,8 +58,8 @@ Pruebas automáticas: `docker compose exec app php artisan test` (48 pruebas, to
 
 | ID | Requisito (resumen) | Estado | Evidencia / observación |
 |---|---|---|---|
-| RNF-01 | Soportar al menos 25 clientes concurrentes sin errores ni duplicados | Parcial | Duplicados bloqueados (`test_RF06_RF07`). **Prueba de carga con 25 clientes no hecha.** |
-| RNF-02 | Respuesta de reserva < 2 s (percentil 95) con 25 clientes | No cumple | No medido. |
+| RNF-01 | Soportar al menos 25 clientes concurrentes sin errores ni duplicados | Cumple | Prueba de carga con 25 clientes: en 4 rondas de contienda y 1 ronda sin contienda no hubo errores de servidor ni asientos duplicados (la base coincide con las reservas exitosas). Sección 6 de `Implementacion_Silabo_Boleteria.docx`. |
+| RNF-02 | Respuesta de reserva < 2 s (percentil 95) con 25 clientes | Parcial | Sin contienda: p95 = 613 ms. Con contienda: p95 = 548 a 552 ms en tres rondas; 1 323 ms en la segunda; 2 145 ms en la primera, justo después de arrancar la aplicación. |
 | RNF-03 | Actualización de asientos visible en < 1 s en red local | Parcial | No medido. |
 | RNF-04 | Principios SOLID; servicios dependen de abstracciones | Parcial | `CompraService` depende de la interfaz `EstrategiaPrecio`. Los servicios de reserva dependen de la clase concreta `AsientoRepository`. Falta interfaz para el repositorio. |
 | RNF-05 | Compra en transacción con bloqueo | Cumple | `DB::transaction`, `lockForUpdate` y `TransaccionTest` |
@@ -74,7 +74,7 @@ Pruebas automáticas: `docker compose exec app php artisan test` (48 pruebas, to
 
 ## Pendientes
 
-1. RNF-01 y RNF-02: prueba de carga con 25 clientes concurrentes.
+1. RNF-02: repetir la prueba de carga y confirmar que el p95 de la primera petición tras arrancar queda bajo 2 s.
 2. RNF-03 y RF-09: medir la latencia de WebSocket.
 3. RNF-04: interfaz para los repositorios (inyección de dependencias completa).
 4. RF-19: probar con `APP_DEBUG=false`.

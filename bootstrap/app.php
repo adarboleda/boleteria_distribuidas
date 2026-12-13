@@ -7,16 +7,19 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Cada petición web lleva un identificador de trazabilidad.
+        // Cada petición web y de API lleva un identificador de trazabilidad.
         $middleware->web(append: [IdentificarPeticion::class, SanitizarEntrada::class]);
+        $middleware->api(append: [IdentificarPeticion::class]);
 
         $middleware->alias([
             'admin' => EnsureAdmin::class,
@@ -26,4 +29,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Token JWT vencido, falso o revocado: 401 con código, no un error 500.
+        $exceptions->render(function (JWTException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'error' => 'Token no válido o vencido',
+                    'codigo' => 'TOKEN_INVALIDO',
+                ], 401);
+            }
+        });
     })->create();

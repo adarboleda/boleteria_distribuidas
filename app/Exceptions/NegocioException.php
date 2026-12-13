@@ -5,6 +5,7 @@ namespace App\Exceptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 // Base de las excepciones de negocio (RF-17).
@@ -19,9 +20,21 @@ abstract class NegocioException extends RuntimeException
         return $this->codigo;
     }
 
+    // Cada regla de negocio rechazada queda en el log, con el usuario y el código.
+    public function report(): bool
+    {
+        Log::warning('negocio.rechazado', [
+            'codigo' => $this->codigo,
+            'mensaje' => $this->getMessage(),
+            'user_id' => auth()->id(),
+        ]);
+
+        return false;
+    }
+
     public function render(Request $request): JsonResponse|RedirectResponse
     {
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json([
                 'error' => $this->getMessage(),
                 'codigo' => $this->codigo,

@@ -82,6 +82,23 @@ class RequisitosTest extends TestCase
         $this->assertSame('https://example.com/karol.jpg', $evento->imagen_url);
     }
 
+    // Las URLs de imagen de buscadores superan 255 caracteres: la columna debe aceptarlas.
+    public function test_imagen_url_larga_se_guarda_completa(): void
+    {
+        $url = 'https://imgs.search.brave.com/'.str_repeat('a', 400).'.jpg';
+        $admin = $this->admin();
+        $this->actingAs($admin)->post('/admin/eventos', [
+            'nombre' => 'Fuerza Regida',
+            'recinto' => 'teatro_bolivar',
+            'imagen_url' => $url,
+            'inicia_en' => now()->addDays(30)->format('Y-m-d H:i:s'),
+            'termina_en' => now()->addDays(30)->addHours(2)->format('Y-m-d H:i:s'),
+            'publicado' => '1',
+        ])->assertRedirect('/admin/eventos');
+
+        $this->assertSame($url, Evento::where('nombre', 'Fuerza Regida')->firstOrFail()->imagen_url);
+    }
+
     // RF-21: no se permiten dos eventos con horario cruzado en el mismo escenario.
     public function test_RF21_no_permite_horarios_cruzados_en_el_mismo_escenario(): void
     {

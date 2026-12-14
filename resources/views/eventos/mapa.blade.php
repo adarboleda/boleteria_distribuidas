@@ -152,8 +152,8 @@
                         @endif
 
                         @foreach($zonas['zonas'] as $z)
-                            <g class="zona" tabindex="0" role="button" aria-label="{{ $z['localidad'] }} bloque {{ $z['bloque'] }}"
-                               data-localidad="{{ $z['localidad'] }}" data-bloque="{{ $z['bloque'] }}" data-precio="{{ $z['precio'] }}">
+                            <g class="zona" tabindex="0" role="button" aria-label="{{ $z['nombre'] }} bloque {{ $z['bloque'] }}"
+                               data-localidad="{{ $z['localidad'] }}" data-nombre="{{ $z['nombre'] }}" data-bloque="{{ $z['bloque'] }}" data-precio="{{ $z['precio'] }}">
                                 <path d="{{ $z['d'] }}" fill="{{ $z['color'] }}" stroke="#16151a" stroke-width="2"/>
                                 <text x="{{ $z['lx'] }}" y="{{ $z['ly'] + 6 }}" text-anchor="middle" fill="#fff" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="{{ $z['pequena'] ? 13 : 20 }}" class="zona-fija">{{ $z['etiqueta'] }}</text>
                             </g>
@@ -227,7 +227,7 @@
                 tooltip.style.display = 'block';
                 tooltip.style.left = (e.clientX - rect.left + 14) + 'px';
                 tooltip.style.top = (e.clientY - rect.top + 14) + 'px';
-                document.getElementById('tooltip-nombre').textContent = zona.dataset.localidad;
+                document.getElementById('tooltip-nombre').textContent = zona.dataset.nombre;
                 document.getElementById('tooltip-precio').textContent = 'Precio: $' + zona.dataset.precio;
             });
             zona.addEventListener('mouseleave', () => tooltip.style.display = 'none');
@@ -259,7 +259,7 @@
             if (!vista) return;
 
             const lista = Object.values(asientos).filter((a) => a.localidad === vista.localidad && a.bloque === vista.bloque);
-            document.getElementById('bloque-titulo').textContent = vista.localidad + ' · Bloque ' + vista.bloque;
+            document.getElementById('bloque-titulo').textContent = (lista[0]?.localidad_nombre ?? vista.localidad) + ' · Bloque ' + vista.bloque;
 
             const filas = {};
             lista.forEach((a) => (filas[a.fila] = filas[a.fila] || []).push(a));
@@ -371,8 +371,10 @@
                 return;
             }
 
+            // El nombre de la localidad lo escribe el administrador: se escapa antes de ir al HTML.
+            const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
             lista.innerHTML = '<ul>' + seleccion.map((a) =>
-                '<li><div>' + a.localidad + '<small>Asiento: ' + a.codigo + '</small></div>' +
+                '<li><div>' + escapar(a.localidad_nombre) + '<small>Asiento: ' + a.codigo + '</small></div>' +
                 '<span>$' + a.precio.toFixed(2) + '</span>' +
                 '<button type="button" class="quitar" data-id="' + a.id + '" aria-label="Quitar ' + a.codigo + '">✖</button></li>'
             ).join('') + '</ul>';

@@ -60,6 +60,16 @@
                 <input id="imagen_url" type="url" name="imagen_url" value="{{ old('imagen_url', $evento->imagen_url) }}" placeholder="https://...">
             </div>
 
+            <div class="campo">
+                <label>Localidades y precios</label>
+                <p class="estado" style="margin:0 0 8px;">Los cambios de precio solo afectan a los asientos que todavía están libres.</p>
+                @include('admin.eventos._localidades', [
+                    'clave' => $evento->recinto,
+                    'valores' => $evento->localidades ?? [],
+                    'oculto' => false,
+                ])
+            </div>
+
             <div class="campo" style="display:flex; gap:8px; align-items:center;">
                 <input id="publicado" type="checkbox" name="publicado" value="1" @checked(old('publicado', $evento->publicado))>
                 <label for="publicado" style="margin:0;">Publicado</label>

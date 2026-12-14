@@ -18,6 +18,7 @@ class EventoController extends Controller
         $asientos = $evento->asientos()->get()->map(fn ($a) => [
             'id' => $a->id,
             'localidad' => $a->localidad,
+            'localidad_nombre' => $evento->datosLocalidad($a->localidad)['nombre'],
             'bloque' => $a->bloque,
             'fila' => $a->fila,
             'numero' => $a->numero,
@@ -32,7 +33,7 @@ class EventoController extends Controller
         return view('eventos.mapa', [
             'evento' => $evento,
             'recinto' => $recinto,
-            'zonas' => $this->zonas($recinto),
+            'zonas' => $this->zonas($evento, $recinto),
             'asientos' => $asientos,
             'max' => config('boleteria.max_asientos_por_persona'),
             'iva' => config('boleteria.iva'),
@@ -40,11 +41,13 @@ class EventoController extends Controller
     }
 
     // Forma de cada bloque para el mapa general: sector de anillo (estadio) o rectángulo (teatro).
-    private function zonas(array $recinto): array
+    private function zonas(Evento $evento, array $recinto): array
     {
         $zonas = [];
 
         foreach ($recinto['localidades'] as $localidad => $datos) {
+            $propios = $evento->datosLocalidad($localidad);
+
             foreach ($datos['bloques'] as $bloque => $m) {
                 if (isset($m['desde'])) {
                     $anillo = $datos['anillo'];
@@ -58,9 +61,10 @@ class EventoController extends Controller
 
                 $zonas[] = [
                     'localidad' => $localidad,
+                    'nombre' => $propios['nombre'],
                     'bloque' => $bloque,
                     'etiqueta' => $m['etiqueta'] ?? $bloque,
-                    'precio' => number_format($datos['precio'], 2),
+                    'precio' => number_format($propios['precio'], 2),
                     'color' => $datos['color'],
                     'd' => $d,
                     'lx' => round($lx, 1),

@@ -24,7 +24,10 @@ class EventoService
                 );
             }
 
-            $evento = Evento::create($datos);
+            $localidades = $this->normalizarLocalidades($datos['recinto'], $datos['localidades'][$datos['recinto']] ?? []);
+            unset($datos['localidades']);
+
+            $evento = Evento::create($datos + ['localidades' => $localidades ?: null]);
             $this->generarAsientos($evento);
 
             Log::info('evento.creado', ['evento_id' => $evento->id, 'recinto' => $evento->recinto]);
@@ -48,7 +51,19 @@ class EventoService
                 );
             }
 
+            // Nombres y precios por localidad. Solo cambian los asientos libres: lo ya reservado o vendido conserva su precio.
+            if (isset($datos['localidades'][$evento->recinto])) {
+                $datos['localidades'] = $this->normalizarLocalidades($evento->recinto, $datos['localidades'][$evento->recinto]);
+            } else {
+                unset($datos['localidades']);
+            }
+
             $evento->update($datos);
+
+            foreach (array_keys($evento->configRecinto()['localidades']) as $clave) {
+                $evento->asientos()->where('localidad', $clave)->where('estado', 'libre')
+                    ->update(['precio' => $evento->datosLocalidad($clave)['precio']]);
+            }
 
             Log::info('evento.actualizado', ['evento_id' => $evento->id]);
 
@@ -92,12 +107,34 @@ class EventoService
         });
     }
 
+    // Deja solo las localidades que existen en el escenario, con nombre y precio limpios.
+    private function normalizarLocalidades(string $recinto, array $lista): array
+    {
+        $validas = array_keys(config("recintos.{$recinto}.localidades"));
+        $resultado = [];
+
+        foreach ($lista as $item) {
+            if (! in_array($item['clave'], $validas, true)) {
+                continue;
+            }
+
+            $resultado[$item['clave']] = [
+                'nombre' => trim($item['nombre']),
+                'precio' => round((float) $item['precio'], 2),
+            ];
+        }
+
+        return $resultado;
+    }
+
     // Recorre localidades y bloques de config/recintos.php y crea un asiento por cada lugar.
     private function generarAsientos(Evento $evento): void
     {
         $recinto = $evento->configRecinto();
 
         foreach ($recinto['localidades'] as $localidad => $datos) {
+            $precio = $evento->datosLocalidad($localidad)['precio'];
+
             foreach ($datos['bloques'] as $bloque => $medidas) {
                 for ($f = 1; $f <= $medidas['filas']; $f++) {
                     // Si el bloque tiene una sola fila (por ejemplo, un palco) la fila queda vacía.
@@ -110,7 +147,7 @@ class EventoService
                             'bloque' => $bloque,
                             'fila' => $fila,
                             'numero' => $numero,
-                            'precio' => $datos['precio'],
+                            'precio' => $precio,
                             'estado' => 'libre',
                         ]);
                     }

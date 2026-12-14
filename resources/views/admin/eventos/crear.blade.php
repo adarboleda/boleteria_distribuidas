@@ -83,6 +83,18 @@
                     <input id="imagen_url" type="url" name="imagen_url" value="{{ old('imagen_url') }}" placeholder="https://...">
                 </div>
 
+                <div class="campo">
+                    <label>Localidades y precios</label>
+                    <p class="estado" style="margin:0 0 8px;">Cambia el nombre y el precio de cada localidad del escenario elegido.</p>
+                    @foreach($recintos as $clave => $recinto)
+                        @include('admin.eventos._localidades', [
+                            'clave' => $clave,
+                            'valores' => [],
+                            'oculto' => $clave !== old('recinto', array_key_first($recintos)),
+                        ])
+                    @endforeach
+                </div>
+
                 <div class="campo" style="display:flex; gap:8px; align-items:center;">
                     <input id="publicado" type="checkbox" name="publicado" value="1" @checked(old('publicado'))>
                     <label for="publicado" style="margin:0;">Publicar ahora</label>
@@ -269,11 +281,19 @@
                 fecha.textContent = `${d} ${meses[Number(mes) - 1]} ${anio} · ${hora} h`;
             };
 
-            escenario.addEventListener('change', mostrarLugar);
+            // Solo se muestran las localidades del escenario elegido.
+            const mostrarLocalidades = () => {
+                document.querySelectorAll('.localidades').forEach((tabla) => {
+                    tabla.hidden = tabla.dataset.recinto !== escenario.value;
+                });
+            };
+
+            escenario.addEventListener('change', () => { mostrarLugar(); mostrarLocalidades(); });
             inicioOculto.addEventListener('change', mostrarFecha);
 
             titulo.textContent = nombre.value.trim() || 'Nombre del evento';
             mostrarLugar();
+            mostrarLocalidades();
             mostrarFecha();
             mostrarImagen();
         })();

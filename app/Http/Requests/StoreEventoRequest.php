@@ -23,6 +23,12 @@ class StoreEventoRequest extends FormRequest
             'inicia_en' => ['required', 'date', 'after_or_equal:now'],
             'termina_en' => ['required', 'date', 'after_or_equal:now', 'after:inicia_en'],
             'publicado' => ['sometimes', 'boolean'],
+            // Localidades por escenario: localidades[recinto][i][clave|nombre|precio].
+            'localidades' => ['sometimes', 'array'],
+            'localidades.*' => ['array'],
+            'localidades.*.*.clave' => ['required', 'string', 'max:60'],
+            'localidades.*.*.nombre' => ['required', 'string', 'max:40'],
+            'localidades.*.*.precio' => ['required', 'numeric', 'min:0', 'max:10000'],
         ];
     }
 
@@ -42,6 +48,12 @@ class StoreEventoRequest extends FormRequest
             'termina_en.date' => 'La fecha de fin no es válida',
             'termina_en.after_or_equal' => 'La fecha de fin no puede ser anterior a la fecha actual',
             'termina_en.after' => 'La fecha de fin debe ser posterior a la fecha de inicio',
+            'localidades.*.*.nombre.required' => 'Cada localidad necesita un nombre',
+            'localidades.*.*.nombre.max' => 'El nombre de una localidad no puede tener más de 40 caracteres',
+            'localidades.*.*.precio.required' => 'Indica el precio de cada localidad',
+            'localidades.*.*.precio.numeric' => 'El precio debe ser un número',
+            'localidades.*.*.precio.min' => 'El precio no puede ser negativo',
+            'localidades.*.*.precio.max' => 'El precio de una localidad no puede pasar de 10000',
         ];
     }
 }

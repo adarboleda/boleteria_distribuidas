@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 
 class Evento extends Model
 {
-    protected $fillable = ['nombre', 'recinto', 'imagen_url', 'inicia_en', 'termina_en', 'publicado'];
+    protected $fillable = ['nombre', 'recinto', 'imagen_url', 'localidades', 'inicia_en', 'termina_en', 'publicado'];
 
     protected function casts(): array
     {
@@ -16,6 +16,19 @@ class Evento extends Model
             'inicia_en' => 'datetime',
             'termina_en' => 'datetime',
             'publicado' => 'boolean',
+            'localidades' => 'array',
+        ];
+    }
+
+    // Nombre visible y precio de una localidad: los que puso el administrador, o los de config/recintos.php.
+    public function datosLocalidad(string $clave): array
+    {
+        $base = $this->configRecinto()['localidades'][$clave];
+        $propios = $this->localidades[$clave] ?? [];
+
+        return [
+            'nombre' => $propios['nombre'] ?? $clave,
+            'precio' => (float) ($propios['precio'] ?? $base['precio']),
         ];
     }
 

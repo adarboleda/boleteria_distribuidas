@@ -65,7 +65,7 @@
             cursor: pointer; padding: 0; flex: 0 0 auto;
         }
         .asiento.mio { background: var(--magenta); border-color: var(--magenta); }
-        .asiento.ocupado { cursor: not-allowed; opacity: .3; border-color: transparent; }
+        .asiento.ocupado { cursor: not-allowed; background: #8a8a93; border-color: #5f5f68; }
         .asiento:hover:not(:disabled) { transform: scale(1.12); }
         .asiento:disabled { cursor: not-allowed; }
 
@@ -120,7 +120,7 @@
     <div class="leyenda" aria-label="Leyenda">
         <span><i style="background:var(--magenta)"></i>Tu asiento</span>
         <span><i style="background:#fff; border:2px solid #b9b3c2"></i>Disponible</span>
-        <span><i style="background:#9aa5b8; opacity:.5"></i>No disponible</span>
+        <span><i style="background:#8a8a93; border:2px solid #5f5f68"></i>No disponible</span>
     </div>
 
     <div class="escena">
